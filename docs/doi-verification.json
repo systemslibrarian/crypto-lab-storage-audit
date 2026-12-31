@@ -1,0 +1,108 @@
+{
+  "checkedUtc": "2026-12-31",
+  "scope": "Bibliographic checks for every DOI in src/reading.json: each DOI resolves in OpenAlex (and Crossref) with the cited title, authors, year and pages. Author names in citations follow Crossref. All five works are in the Master Catalog and their saved copies were read for the sections named. No change to cryptographic code, attack exercises or research claims.",
+  "records": [
+    {
+      "doi": "10.1145/1315245.1315317",
+      "title": "Pors: proofs of retrievability for large files",
+      "authors": [
+        "Ari Juels",
+        "Burton S. Kaliski"
+      ],
+      "year": 2007,
+      "openalexId": "W2079493184",
+      "venue": "ACM SIGSAC Conference on Computer and Communications Security (CCS)",
+      "pages": "584-597",
+      "catalogId": "CL10270",
+      "catalogNote": "Master Catalog CL10270 (“Pors.pdf”); read: abstract, §1 (sentinel scheme). OpenAlex has no venue volume; Crossref pages 584–597.",
+      "citation": "Ari Juels and Burton S. Kaliski, “PORs: Proofs of Retrievability for Large Files,” ACM CCS 2007, pp. 584–597.",
+      "metadataSource": "https://api.openalex.org/works/doi:10.1145/1315245.1315317",
+      "crossrefSource": "https://api.crossref.org/works/10.1145/1315245.1315317",
+      "checkedUtc": "2026-12-31"
+    },
+    {
+      "doi": "10.1145/1315245.1315318",
+      "title": "Provable data possession at untrusted stores",
+      "authors": [
+        "Giuseppe Ateniese",
+        "Randal C. Burns",
+        "Reza Curtmola",
+        "Joseph Herring",
+        "Lea Kissner",
+        "Zachary N. J. Peterson",
+        "Dawn Xiaodong Song"
+      ],
+      "year": 2007,
+      "openalexId": "W2102881299",
+      "venue": "ACM SIGSAC Conference on Computer and Communications Security (CCS)",
+      "pages": "598-609",
+      "catalogId": "EP2007-0202",
+      "catalogNote": "Master Catalog EP2007-0202; read: §1, §5.1 Probabilistic Framework (P_X, its bounds, the 460/300 example).",
+      "citation": "Giuseppe Ateniese, Randal Burns, Reza Curtmola, Joseph Herring, Lea Kissner, Zachary Peterson and Dawn Song, “Provable Data Possession at Untrusted Stores,” ACM CCS 2007, pp. 598–609.",
+      "metadataSource": "https://api.openalex.org/works/doi:10.1145/1315245.1315318",
+      "crossrefSource": "https://api.crossref.org/works/10.1145/1315245.1315318",
+      "checkedUtc": "2026-12-31"
+    },
+    {
+      "doi": "10.1007/s00145-012-9129-2",
+      "title": "Compact Proofs of Retrievability",
+      "authors": [
+        "Hovav Shacham",
+        "Brent R. Waters"
+      ],
+      "year": 2012,
+      "openalexId": "W2038704326",
+      "venue": "Journal of Cryptology",
+      "pages": "442-483",
+      "catalogId": "EP2008-0073",
+      "catalogNote": "Master Catalog EP2008-0073 (full version); read: §1.1, §3.2 Priv construction, §3.3 Pub construction (named only), Theorem 4.3 / Lemma 4.5. Crossref dates the online publication 2012-09; the issue is volume 26(3), 2013. The ASIACRYPT 2008 conference version (doi:10.1007/978-3-540-89255-7_7) is a different record and is not cited.",
+      "citation": "Hovav Shacham and Brent Waters, “Compact Proofs of Retrievability,” Journal of Cryptology 26(3), 2013, pp. 442–483.",
+      "metadataSource": "https://api.openalex.org/works/doi:10.1007/s00145-012-9129-2",
+      "crossrefSource": "https://api.crossref.org/works/10.1007/s00145-012-9129-2",
+      "checkedUtc": "2026-12-31"
+    },
+    {
+      "doi": "10.1145/1952982.1952994",
+      "title": "Remote data checking using provable data possession",
+      "authors": [
+        "Giuseppe Ateniese",
+        "Randal C. Burns",
+        "Reza Curtmola",
+        "Joseph Herring",
+        "Osama Khan",
+        "Lea Kissner",
+        "Zachary N. J. Peterson",
+        "Dawn Xiaodong Song"
+      ],
+      "year": 2011,
+      "openalexId": "W2069667482",
+      "venue": "ACM Transactions on Information and System Security",
+      "pages": "1-34",
+      "catalogId": "CL10277",
+      "catalogNote": "Master Catalog CL10277; read: abstract, §4 (robust auditing, Reed–Solomon MDS codes as erasure codes, corrupted blocks treated as erasures). Article 12 of ACM TISSEC 14(1); Crossref pages 1–34.",
+      "citation": "Giuseppe Ateniese, Randal Burns, Reza Curtmola, Joseph Herring, Osama Khan, Lea Kissner, Zachary Peterson and Dawn Song, “Remote Data Checking Using Provable Data Possession,” ACM Transactions on Information and System Security 14(1), 2011, pp. 1–34.",
+      "metadataSource": "https://api.openalex.org/works/doi:10.1145/1952982.1952994",
+      "crossrefSource": "https://api.crossref.org/works/10.1145/1952982.1952994",
+      "checkedUtc": "2026-12-31"
+    },
+    {
+      "doi": "10.1145/1655008.1655015",
+      "title": "Proofs of retrievability: theory and implementation",
+      "authors": [
+        "Kevin D. Bowers",
+        "Ari Juels",
+        "Alina Oprea"
+      ],
+      "year": 2009,
+      "openalexId": "W2058231031",
+      "venue": null,
+      "pages": "43-54",
+      "catalogId": "EP2008-0175",
+      "catalogNote": "Master Catalog EP2008-0175 (no DOI in the catalog row; DOI found in Crossref/OpenAlex by title); read: §1.1, §2, §4.1. Venue: Proceedings of the 2009 ACM Workshop on Cloud Computing Security (CCSW), held with CCS 2009.",
+      "citation": "Kevin D. Bowers, Ari Juels and Alina Oprea, “Proofs of Retrievability: Theory and Implementation,” ACM Cloud Computing Security Workshop (CCSW) 2009, pp. 43–54.",
+      "metadataSource": "https://api.openalex.org/works/doi:10.1145/1655008.1655015",
+      "crossrefSource": "https://api.crossref.org/works/10.1145/1655008.1655015",
+      "checkedUtc": "2026-12-31"
+    }
+  ]
+}

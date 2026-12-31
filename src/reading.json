@@ -1,0 +1,42 @@
+[
+  {
+    "label": "Proofs of retrievability",
+    "citation": "Ari Juels and Burton S. Kaliski, “PORs: Proofs of Retrievability for Large Files,” ACM CCS 2007, pp. 584–597.",
+    "doi": "10.1145/1315245.1315317",
+    "catalogId": "CL10270",
+    "checkedUtc": "2026-12-31",
+    "note": "The problem: Defines a proof of retrievability: a concise proof from an archive that the user can retrieve the whole file, with communication and the user’s storage essentially independent of the file’s length. Why not just hash?: Sentinels — hidden check blocks the verifier asks for — support only as many challenges as were embedded: the cost a scheme pays for not tagging every block."
+  },
+  {
+    "label": "Provable data possession",
+    "citation": "Giuseppe Ateniese, Randal Burns, Reza Curtmola, Joseph Herring, Lea Kissner, Zachary Peterson and Dawn Song, “Provable Data Possession at Untrusted Stores,” ACM CCS 2007, pp. 598–609.",
+    "doi": "10.1145/1315245.1315318",
+    "catalogId": "EP2007-0202",
+    "checkedUtc": "2026-12-31",
+    "note": "The problem: Provable data possession: the client checks that an untrusted server still has its data without retrieving it, by sampling random blocks instead of reading them all. A cheating server: Section 5.1: the probability of catching a server that deleted t of n blocks when c are challenged, its exact product form and its two bounds, and the observation that a fixed c catches a fixed fraction whatever the file’s size."
+  },
+  {
+    "label": "The scheme",
+    "citation": "Hovav Shacham and Brent Waters, “Compact Proofs of Retrievability,” Journal of Cryptology 26(3), 2013, pp. 442–483.",
+    "doi": "10.1007/s00145-012-9129-2",
+    "catalogId": "EP2008-0073",
+    "checkedUtc": "2026-12-31",
+    "note": "Encode and tag: Section 3.2, the private-verification scheme: erasure-code the file, split it into blocks in Z_p, choose a fresh PRF key and α for the file, and tag each block as f_k(i) + α·m_i. This lab uses one sector per block. An honest audit: The challenge is a set of index–weight pairs, the response is one μ and one σ, and the verifier checks σ = α·μ + Σ ν_i·f_k(i). A response that does not parse as elements of Z_p is rejected. Why not just hash?: Homomorphic authenticators aggregate into one value, which is why the private scheme has the shortest response of any proof of retrievability with private verification. Reconstruction: The extractor rebuilds a ρ fraction of the coded blocks from a server that answers enough challenges, and the rate-ρ erasure code rebuilds the file from them. What is not covered: Section 3.3 builds the publicly verifiable scheme from BLS signatures with a pairing; Theorem 4.3 states when extraction succeeds, in terms of the fraction of challenges a server answers correctly. Challenge: The scheme the game attacks: a fresh PRF key and α for each file and fresh random challenges. Each exercise but the last breaks one of those rules."
+  },
+  {
+    "label": "Robust auditing",
+    "citation": "Giuseppe Ateniese, Randal Burns, Reza Curtmola, Joseph Herring, Osama Khan, Lea Kissner, Zachary Peterson and Dawn Song, “Remote Data Checking Using Provable Data Possession,” ACM Transactions on Information and System Security 14(1), 2011, pp. 1–34.",
+    "doi": "10.1145/1952982.1952994",
+    "catalogId": "CL10277",
+    "checkedUtc": "2026-12-31",
+    "note": "Encode and tag: Reed–Solomon codes are maximum distance separable: an (n, k) code recovers from up to n − k erasures. Encoding the file before spot checking is what makes small, undetected losses harmless. Reconstruction: Robust auditing combines spot checking with erasure coding; corrupted blocks are detected and treated as erasures, and the code rebuilds the file from the rest."
+  },
+  {
+    "label": "Theory and implementation",
+    "citation": "Kevin D. Bowers, Ari Juels and Alina Oprea, “Proofs of Retrievability: Theory and Implementation,” ACM Cloud Computing Security Workshop (CCSW) 2009, pp. 43–54.",
+    "doi": "10.1145/1655008.1655015",
+    "catalogId": "EP2008-0175",
+    "checkedUtc": "2026-12-31",
+    "note": "A cheating server: Spot checking only catches a large corruption rate reliably; an outer error-correcting code is what protects the file against a small one. Reconstruction: Block authenticators turn an erasure code into an error-correcting code: a block whose tag fails is thrown away as an erasure, not trusted."
+  }
+]
