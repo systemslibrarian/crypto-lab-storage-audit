@@ -111,7 +111,7 @@ export function renderAuditPanel(root: HTMLElement): void {
       const response = send(q);
       const r = await new PrivateVerifier(state).verify(q, response);
       edgeOut.replaceChildren(
-        h('p', {}, 'The server answered μ = ', h('code', {}, response.mu), ` — that is p itself, ${P}, which is not an element of Z_p.`),
+        h('p', { class: 'wrap' }, 'The server answered μ = ', h('code', {}, response.mu), ` — that is p itself, ${P}, which is not an element of Z_p.`),
         checkList('au-edge-checks', r.rows),
         r.accepted ? verdict('alarm', 'ACCEPTED A MALFORMED RESPONSE.') : verdict('fail', `REJECTED AS MALFORMED — ${r.reason} The equation was never evaluated.`),
       );

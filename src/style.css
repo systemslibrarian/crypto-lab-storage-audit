@@ -663,3 +663,6 @@ dl.readout dd code { overflow-wrap: anywhere; word-break: break-all; }
 .rb-grid .bit { min-height: 2rem; }
 .rb-grid .bit[aria-pressed="true"] { background: color-mix(in oklab, var(--bad) 22%, var(--surface)); color: var(--text); border-color: var(--bad-text); }
 @media (max-width: 640px) { .rb-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
+/* Long numbers (p in decimal, 32-digit hex) must wrap inside the column at 380px:
+   CI's container fonts are wider than a desktop's, so nothing may rely on fitting. */
+#app .panel p, #app .panel code, #app .panel dd, #app .panel li { overflow-wrap: anywhere; }
