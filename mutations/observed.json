@@ -1,0 +1,251 @@
+{
+  "ranAt": "2026-12-31T19:05:29.196Z",
+  "baselineBundle": "bddc983470e246f46122b21f3f825c31",
+  "restoredBundleMatches": true,
+  "killed": 22,
+  "total": 22,
+  "records": [
+    {
+      "id": "M01",
+      "what": "the tag omits f_k(i): σ_i = α·m_i (brief E1)",
+      "file": "src/por/tag.ts",
+      "owner": "npx vitest run -t \"KAT A: m_0 = 0x3da2892d37823d9298e1d5011d7dcf\"",
+      "ownerPassedUnmutated": true,
+      "bundleHashChanged": true,
+      "ownerFailedMutated": true,
+      "result": "KILLED",
+      "evidence": "FAIL  src/por/por.test.ts > Shacham–Waters private scheme (brief checks A–C) > KAT A: m_0 = 0x3da2892d37823d9298e1d5011d7dcf and σ_0 = α·m_0 + f_k(0) = 0x20e95a8834625d2115045c222a45b27e"
+    },
+    {
+      "id": "M02",
+      "what": "the verifier sums f_k(i) without the weights ν_i (brief E2)",
+      "file": "src/por/audit.ts",
+      "owner": "npx vitest run -t \"KAT B: challenge \\\\{\\\\(1,3\\\\),\\\\(4,7\\\\),\\\\(6,11\\\\)\\\\}\"",
+      "ownerPassedUnmutated": true,
+      "bundleHashChanged": true,
+      "ownerFailedMutated": true,
+      "result": "KILLED",
+      "evidence": "FAIL  src/por/por.test.ts > Shacham–Waters private scheme (brief checks A–C) > KAT B: challenge {(1,3),(4,7),(6,11)} gives μ = 0x8f1e…319a and σ = 0x2a4d…16fb, and verification holds"
+    },
+    {
+      "id": "M03",
+      "what": "σ computed modulo a different prime, 2^127 − 3 (brief E3)",
+      "file": "src/por/tag.ts",
+      "owner": "npx vitest run -t \"KAT A: m_0 = 0x3da2892d37823d9298e1d5011d7dcf\"",
+      "ownerPassedUnmutated": true,
+      "bundleHashChanged": true,
+      "ownerFailedMutated": true,
+      "result": "KILLED",
+      "evidence": "FAIL  src/por/por.test.ts > Shacham–Waters private scheme (brief checks A–C) > KAT A: m_0 = 0x3da2892d37823d9298e1d5011d7dcf and σ_0 = α·m_0 + f_k(0) = 0x20e95a8834625d2115045c222a45b27e"
+    },
+    {
+      "id": "M04",
+      "what": "challenges drawn from a fixed seed the server can know (brief E4)",
+      "file": "src/por/audit.ts",
+      "owner": "npx vitest run -t \"the default challenge source is crypto\\\\.getRandomValues\"",
+      "ownerPassedUnmutated": true,
+      "bundleHashChanged": true,
+      "ownerFailedMutated": true,
+      "result": "KILLED",
+      "evidence": "FAIL  src/por/por.test.ts > challenges and keys draw on crypto.getRandomValues (batch requirement 3) > the default challenge source is crypto.getRandomValues; fresh challenges differ; a seeded source repeats"
+    },
+    {
+      "id": "M05",
+      "what": "“pass” without the equality check (brief E5)",
+      "file": "src/por/audit.ts",
+      "owner": "npx vitest run -t \"check C: altering a challenged block by \\\\+1 fails verification\"",
+      "ownerPassedUnmutated": true,
+      "bundleHashChanged": true,
+      "ownerFailedMutated": true,
+      "result": "KILLED",
+      "evidence": "FAIL  src/por/por.test.ts > Shacham–Waters private scheme (brief checks A–C) > check C: altering a challenged block by +1 fails verification; altering an unchallenged block does not"
+    },
+    {
+      "id": "M06",
+      "what": "Lagrange interpolation with the wrong sign: wrong parity, wrong rebuild",
+      "file": "src/por/rs.ts",
+      "owner": "npx vitest run -t \"hand KAT: data \\\\(5, 7\\\\) is the line\"",
+      "ownerPassedUnmutated": true,
+      "bundleHashChanged": true,
+      "ownerFailedMutated": true,
+      "result": "KILLED",
+      "evidence": "FAIL  src/por/por.test.ts > Reed–Solomon erasure code (FACT 1a, check D2) > hand KAT: data (5, 7) is the line f(x) = 2x + 3; coded (5, 7, 9, 11)"
+    },
+    {
+      "id": "M07",
+      "what": "the “exact” detection probability computed with replacement",
+      "file": "src/stats/trials.ts",
+      "owner": "npx vitest run -t \"D: n = 1,000, d = 10, c = 300\"",
+      "ownerPassedUnmutated": true,
+      "bundleHashChanged": true,
+      "ownerFailedMutated": true,
+      "result": "KILLED",
+      "evidence": "FAIL  src/por/por.test.ts > detection probability (Ateniese et al. §5.1, check D) > D: n = 1,000, d = 10, c = 300 → exact 0.97230 (approximation 0.95096); n = 1,000, d = 1, c = 10 → exactly 0.01"
+    },
+    {
+      "id": "M08",
+      "what": "the dropping server still answers for the blocks it dropped",
+      "file": "src/server/sim.ts",
+      "owner": "npx playwright test --project=claims --retries=0 -g \"a cheating server: every audit failed exactly when it hit a bad block\"",
+      "ownerPassedUnmutated": true,
+      "bundleHashChanged": true,
+      "ownerFailedMutated": true,
+      "result": "KILLED",
+      "evidence": "✘  1 [claims] › e2e/claims.spec.ts:181:3 › displayed claims › a cheating server: every audit failed exactly when it hit a bad block, the first exchange re-checks, and the displayed rate, interval and formula are recomputed (871ms)"
+    },
+    {
+      "id": "M09",
+      "what": "the rebuild goes ahead with k − 1 blocks",
+      "file": "src/por/rs.ts",
+      "owner": "npx playwright test --project=claims --retries=0 -g \"reconstruction: half the blocks rebuild the file byte for byte\"",
+      "ownerPassedUnmutated": true,
+      "bundleHashChanged": true,
+      "ownerFailedMutated": true,
+      "result": "KILLED",
+      "evidence": "✘  1 [claims] › e2e/claims.spec.ts:289:3 › displayed claims › reconstruction: half the blocks rebuild the file byte for byte; one more lost and it fails; an altered block is discarded as an erasure (5.7s)"
+    },
+    {
+      "id": "M10",
+      "what": "the client keeps a block whose tag fails instead of discarding it",
+      "file": "src/ui/rebuildPanel.ts",
+      "owner": "npx playwright test --project=claims --retries=0 -g \"reconstruction: half the blocks rebuild the file byte for byte\"",
+      "ownerPassedUnmutated": true,
+      "bundleHashChanged": true,
+      "ownerFailedMutated": true,
+      "result": "KILLED",
+      "evidence": "✘  1 [claims] › e2e/claims.spec.ts:289:3 › displayed claims › reconstruction: half the blocks rebuild the file byte for byte; one more lost and it fails; an altered block is discarded as an erasure (5.9s)"
+    },
+    {
+      "id": "M11",
+      "what": "a response value equal to p parses as an element of Z_p",
+      "file": "src/por/field.ts",
+      "owner": "npx vitest run -t \"FAIL-CLOSED: μ or σ outside Z_p is rejected as malformed\"",
+      "ownerPassedUnmutated": true,
+      "bundleHashChanged": true,
+      "ownerFailedMutated": true,
+      "result": "KILLED",
+      "evidence": "× FAIL-CLOSED: μ or σ outside Z_p is rejected as malformed 15ms"
+    },
+    {
+      "id": "M12",
+      "what": "a challenge of size 0 is accepted",
+      "file": "src/por/audit.ts",
+      "owner": "npx vitest run -t \"FAIL-CLOSED: challenge size 0 is refused\"",
+      "ownerPassedUnmutated": true,
+      "bundleHashChanged": true,
+      "ownerFailedMutated": true,
+      "result": "KILLED",
+      "evidence": "× FAIL-CLOSED: challenge size 0 is refused 7ms"
+    },
+    {
+      "id": "M13",
+      "what": "an index one past the end passes the pre-send check",
+      "file": "src/por/audit.ts",
+      "owner": "npx vitest run -t \"FAIL-CLOSED: an index out of range is refused before anything is sent\"",
+      "ownerPassedUnmutated": true,
+      "bundleHashChanged": true,
+      "ownerFailedMutated": true,
+      "result": "KILLED",
+      "evidence": "× FAIL-CLOSED: an index out of range is refused before anything is sent 14ms"
+    },
+    {
+      "id": "M14",
+      "what": "negative-claim statement removed from the fixture (§4.1d bite, assertion 3)",
+      "file": "src/ui/cheatPanel.ts",
+      "owner": "npx playwright test --project=claims --retries=0 -g \"the negative claim: one dropped block in 1,000 passes a ten-block audit\"",
+      "ownerPassedUnmutated": true,
+      "bundleHashChanged": true,
+      "ownerFailedMutated": true,
+      "result": "KILLED",
+      "evidence": "✘  1 [claims] › e2e/claims.spec.ts:231:3 › displayed claims › the negative claim: one dropped block in 1,000 passes a ten-block audit with every check green, and the limitation is on screen (5.7s)"
+    },
+    {
+      "id": "M15",
+      "what": "a check inside the fixture not enforced: the equation (§4.1d bite, assertion 2)",
+      "file": "src/por/audit.ts",
+      "owner": "npx playwright test --project=claims --retries=0 -g \"the negative claim: one dropped block in 1,000 passes a ten-block audit\"",
+      "ownerPassedUnmutated": true,
+      "bundleHashChanged": true,
+      "ownerFailedMutated": true,
+      "result": "KILLED",
+      "evidence": "✘  1 [claims] › e2e/claims.spec.ts:231:3 › displayed claims › the negative claim: one dropped block in 1,000 passes a ten-block audit with every check green, and the limitation is on screen (5.8s)"
+    },
+    {
+      "id": "M16",
+      "what": "the measured detection rate shown over N + 1 audits (display)",
+      "file": "src/ui/cheatPanel.ts",
+      "owner": "npx playwright test --project=claims --retries=0 -g \"a cheating server: every audit failed exactly when it hit a bad block\"",
+      "ownerPassedUnmutated": true,
+      "bundleHashChanged": true,
+      "ownerFailedMutated": true,
+      "result": "KILLED",
+      "evidence": "✘  1 [claims] › e2e/claims.spec.ts:181:3 › displayed claims › a cheating server: every audit failed exactly when it hit a bad block, the first exchange re-checks, and the displayed rate, interval and formula are recomputed (6.0s)"
+    },
+    {
+      "id": "M17",
+      "what": "the per-block reply counted without its MACs (display)",
+      "file": "src/ui/hashPanel.ts",
+      "owner": "npx playwright test --project=claims --retries=0 -g \"why not just hash: the reply sizes follow\"",
+      "ownerPassedUnmutated": true,
+      "bundleHashChanged": true,
+      "ownerFailedMutated": true,
+      "result": "KILLED",
+      "evidence": "✘  1 [claims] › e2e/claims.spec.ts:266:3 › displayed claims › why not just hash: the reply sizes follow c × (15 + 32) and 32 bytes, and the per-block MACs re-verify with node:crypto (670ms)"
+    },
+    {
+      "id": "M18",
+      "what": "parity evaluated one point too far: the code no longer passes through the data",
+      "file": "src/por/rs.ts",
+      "owner": "npx playwright test --project=claims --retries=0 -g \"encode and tag: every data block, parity block and tag re-derived\"",
+      "ownerPassedUnmutated": true,
+      "bundleHashChanged": true,
+      "ownerFailedMutated": true,
+      "result": "KILLED",
+      "evidence": "✘  1 [claims] › e2e/claims.spec.ts:56:3 › displayed claims › encode and tag: every data block, parity block and tag re-derived outside the page; edits retire the encoding; a no-op does not (596ms)"
+    },
+    {
+      "id": "M19",
+      "what": "the PRF input written little-endian",
+      "file": "src/por/prf.ts",
+      "owner": "npx vitest run -t \"f_k\\\\(i\\\\) is HMAC-SHA-256\\\\(k, i as uint32 big-endian\\\\) mod p\"",
+      "ownerPassedUnmutated": true,
+      "bundleHashChanged": true,
+      "ownerFailedMutated": true,
+      "result": "KILLED",
+      "evidence": "FAIL  src/por/por.test.ts > Z_p and the PRF > f_k(i) is HMAC-SHA-256(k, i as uint32 big-endian) mod p, against node:crypto"
+    },
+    {
+      "id": "M20",
+      "what": "the verifier’s Σ ν_i·f_k(i) shown as α·μ (display)",
+      "file": "src/ui/auditPanel.ts",
+      "owner": "npx playwright test --project=claims --retries=0 -g \"the brief’s fixed audit: KAT A and B on the page\"",
+      "ownerPassedUnmutated": true,
+      "bundleHashChanged": true,
+      "ownerFailedMutated": true,
+      "result": "KILLED",
+      "evidence": "✘  1 [claims] › e2e/claims.spec.ts:100:3 › displayed claims › the brief’s fixed audit: KAT A and B on the page, re-derived with node:crypto (5.6s)"
+    },
+    {
+      "id": "M21",
+      "what": "Theorem 4.3’s ω with n − l instead of n − l + 1 (display)",
+      "file": "src/ui/limitsPanel.ts",
+      "owner": "npx playwright test --project=claims --retries=0 -g \"what is not covered: the extraction threshold\"",
+      "ownerPassedUnmutated": true,
+      "bundleHashChanged": true,
+      "ownerFailedMutated": true,
+      "result": "KILLED",
+      "evidence": "✘  1 [claims] › e2e/claims.spec.ts:322:3 › displayed claims › what is not covered: the extraction threshold ω recomputed for n = 1,000 and ρ = 1/2 (5.5s)"
+    },
+    {
+      "id": "M22",
+      "what": "gate bite: muted text token darkened below 4.5:1",
+      "file": "src/style.css",
+      "owner": "npx playwright test --project=a11y --retries=0 -g \"dark theme$\"",
+      "ownerPassedUnmutated": true,
+      "bundleHashChanged": true,
+      "ownerFailedMutated": true,
+      "result": "KILLED",
+      "evidence": "✘  1 [a11y] › e2e/a11y.spec.ts:25:3 › no WCAG A/AA violations in dark theme (1.5s)"
+    }
+  ]
+}

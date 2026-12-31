@@ -32,4 +32,4 @@ The construction has no failure code to raise here: the audit is working as desi
 
 ## Mutations
 
-`scripts/mutate.mjs` and `mutations/check-student-challenge.mjs`: see the counts in the README's Build & Verify section and the ledgers `mutations/observed.json` and `docs/evidence/student-challenge-mutations.json`.
+`scripts/mutate.mjs`: 22 of 22 killed (`mutations/observed.json`). `mutations/check-student-challenge.mjs`: 14 of 14 killed (`docs/evidence/student-challenge-mutations.json`).

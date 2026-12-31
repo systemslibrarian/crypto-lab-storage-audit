@@ -1,0 +1,322 @@
+{
+  "recordedAt": "2026-12-31T19:01:05.180Z",
+  "baselinePassed": 7,
+  "baselineBuildPassed": true,
+  "baselineBundle": {
+    "file": "challenge-kit-BUN4chdF.js index-CK-cEVEt.js runtime-0e-4Gwwy.js student-challenge-C2h4ukoz.js trials.worker-DXA8fFdC.js",
+    "sha256": "284033e474b7ad43042c1cf1e2e65abe8fd9953cf4b319a9f124b570e2e7bb85"
+  },
+  "validationCommand": "npm run build",
+  "sources": {
+    "src/challenge/por-game.ts": "a1c32e36a29f3b3416f14ab9b65be9e18fd8df822af91a3d2a6f2b12d949e956"
+  },
+  "testsSha256": {
+    "src/challenge/por-game.test.ts": "7859522b7335f7db5080ff4ce2b90c941dcf1b7757d3f73dd80d669c3ec8716d",
+    "src/challenge/fixtures.test.ts": "5426049fde82a2af7d5537a7062cfd9a420a06cf4805d3ce0a3742f457d6d35d"
+  },
+  "runnerSha256": "03feb7e38336464df884e71c45c738cc4b1fa86a3c95f9579ff3939f628b5253",
+  "sharedRunner": {
+    "resolved": "git+https://github.com/systemslibrarian/crypto-lab-hidden-bit.git#b70969fc88ded0ca8c983a9d1874f720072fbbd8",
+    "integrity": "sha512-5S1yDr3Xif6/Ps52uUXmHxkPPZN7HIDRRDOT/iXcAAL0mqEoVEHqjWgyUPlIXJ76ZjORxd5aqcA3pzFp/V/Ozg=="
+  },
+  "mutations": [
+    {
+      "name": "inverted scorer",
+      "owner": "The storage-audit Challenge the worked program wins exactly as predicted: no-prf 1, reused-key 1, replayed-challenge 1, sw-private 0",
+      "failureMessages": [
+        "AssertionError: no-prf 1: expected false to be true // Object.is equality\n    at /tmp/storage-audit-challenge-mutations-9xl0SQ/src/challenge/por-game.test.ts:17:111\n    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at async file:///home/claude/crypto-lab-storage-audit/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      ],
+      "otherFailures": [
+        "shared browser/Python fixtures cases.json: games drawn from fixed bytes, the view each program saw, its answer and the verdict",
+        "The storage-audit Challenge the control — answer with block 0 as zero — wins only where tags carry no PRF; the starter never wins"
+      ],
+      "typecheckPassed": true,
+      "buildPassed": true,
+      "productionBundle": {
+        "file": "challenge-kit-BUN4chdF.js index-CK14YTYs.js runtime-0e-4Gwwy.js student-challenge-Dq4Kk2si.js trials.worker-DXA8fFdC.js",
+        "sha256": "7e6dae0ea26043326c26635c8d9752dc62ca37a8ab3293eaa2c7ce84b0dfa112"
+      },
+      "productionBundleChanged": true,
+      "mutatedSha256": {
+        "src/challenge/por-game.ts": "9a501bff4090debd87e40e56fa9758b47cd760f291f76b0867bec20a0c10fb90"
+      },
+      "killed": true
+    },
+    {
+      "name": "PRF term dropped in every exercise",
+      "owner": "The storage-audit Challenge the worked program wins exactly as predicted: no-prf 1, reused-key 1, replayed-challenge 1, sw-private 0",
+      "failureMessages": [
+        "AssertionError: sw-private 1: expected true to be false // Object.is equality\n    at /tmp/storage-audit-challenge-mutations-9xl0SQ/src/challenge/por-game.test.ts:17:111\n    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at async file:///home/claude/crypto-lab-storage-audit/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      ],
+      "otherFailures": [
+        "shared browser/Python fixtures cases.json: games drawn from fixed bytes, the view each program saw, its answer and the verdict",
+        "The storage-audit Challenge the control — answer with block 0 as zero — wins only where tags carry no PRF; the starter never wins",
+        "The storage-audit Challenge the view: blocks 1–15 of the audited file without block 0, a whole second file, the previous exchange, and a challenge that names block 0"
+      ],
+      "typecheckPassed": true,
+      "buildPassed": true,
+      "productionBundle": {
+        "file": "challenge-kit-BUN4chdF.js index-B5gPlxcU.js runtime-0e-4Gwwy.js student-challenge-C3htPesS.js trials.worker-DXA8fFdC.js",
+        "sha256": "49149d6ac6356cc3c96c61700239793f282b8203fee156f646a78d0315ec13af"
+      },
+      "productionBundleChanged": true,
+      "mutatedSha256": {
+        "src/challenge/por-game.ts": "67b99a89528dedcb0355ab57259c7ceeb5d7173d55c7e6416bf042f2fd823c68"
+      },
+      "killed": true
+    },
+    {
+      "name": "second file never shares the key",
+      "owner": "The storage-audit Challenge the worked program wins exactly as predicted: no-prf 1, reused-key 1, replayed-challenge 1, sw-private 0",
+      "failureMessages": [
+        "AssertionError: reused-key 1: expected false to be true // Object.is equality\n    at /tmp/storage-audit-challenge-mutations-9xl0SQ/src/challenge/por-game.test.ts:17:111\n    at async file:///home/claude/crypto-lab-storage-audit/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      ],
+      "otherFailures": [
+        "shared browser/Python fixtures cases.json: games drawn from fixed bytes, the view each program saw, its answer and the verdict",
+        "The storage-audit Challenge the view: blocks 1–15 of the audited file without block 0, a whole second file, the previous exchange, and a challenge that names block 0"
+      ],
+      "typecheckPassed": true,
+      "buildPassed": true,
+      "productionBundle": {
+        "file": "challenge-kit-BUN4chdF.js index-DO0r1EMq.js runtime-0e-4Gwwy.js student-challenge-CZJvPO7d.js trials.worker-DXA8fFdC.js",
+        "sha256": "2fb50d196fb07b20f4865a8865a96e997512ef18ab14da0dcf1cc9fe4feff8da"
+      },
+      "productionBundleChanged": true,
+      "mutatedSha256": {
+        "src/challenge/por-game.ts": "6c806b24c428e528c4624f73dd04b566ae2951c4c209b088f1c963176442cd72"
+      },
+      "killed": true
+    },
+    {
+      "name": "challenge never replayed",
+      "owner": "The storage-audit Challenge the worked program wins exactly as predicted: no-prf 1, reused-key 1, replayed-challenge 1, sw-private 0",
+      "failureMessages": [
+        "AssertionError: replayed-challenge 1: expected false to be true // Object.is equality\n    at /tmp/storage-audit-challenge-mutations-9xl0SQ/src/challenge/por-game.test.ts:17:111\n    at async file:///home/claude/crypto-lab-storage-audit/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      ],
+      "otherFailures": [
+        "shared browser/Python fixtures cases.json: games drawn from fixed bytes, the view each program saw, its answer and the verdict",
+        "The storage-audit Challenge the view: blocks 1–15 of the audited file without block 0, a whole second file, the previous exchange, and a challenge that names block 0"
+      ],
+      "typecheckPassed": true,
+      "buildPassed": true,
+      "productionBundle": {
+        "file": "challenge-kit-BUN4chdF.js index-BUqwFHvI.js runtime-0e-4Gwwy.js student-challenge-CypP69ye.js trials.worker-DXA8fFdC.js",
+        "sha256": "95c44c48a6d669dbf18f878f3da32bdfd560c21f5937be9681fbc77352375cd0"
+      },
+      "productionBundleChanged": true,
+      "mutatedSha256": {
+        "src/challenge/por-game.ts": "d42c23ba50d9e767a0e107c720171695cf77e5524f5a0b4d8424fbb9266150b5"
+      },
+      "killed": true
+    },
+    {
+      "name": "challenge always replayed",
+      "owner": "The storage-audit Challenge the worked program wins exactly as predicted: no-prf 1, reused-key 1, replayed-challenge 1, sw-private 0",
+      "failureMessages": [
+        "AssertionError: sw-private 1: expected true to be false // Object.is equality\n    at /tmp/storage-audit-challenge-mutations-9xl0SQ/src/challenge/por-game.test.ts:17:111\n    at async file:///home/claude/crypto-lab-storage-audit/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      ],
+      "otherFailures": [
+        "shared browser/Python fixtures cases.json: games drawn from fixed bytes, the view each program saw, its answer and the verdict",
+        "The storage-audit Challenge the view: blocks 1–15 of the audited file without block 0, a whole second file, the previous exchange, and a challenge that names block 0"
+      ],
+      "typecheckPassed": true,
+      "buildPassed": true,
+      "productionBundle": {
+        "file": "challenge-kit-BUN4chdF.js index-BA4yXZTn.js runtime-0e-4Gwwy.js student-challenge-Dm0c_96b.js trials.worker-DXA8fFdC.js",
+        "sha256": "f3bb13cbc5935f7c10e7015a473f782d1e6fa8ee425c7a6bf8df5f1a64c7571d"
+      },
+      "productionBundleChanged": true,
+      "mutatedSha256": {
+        "src/challenge/por-game.ts": "3bfcb282fa0d9fcf198cb8386163f533ce456346fbee1948f2e668c5b584252d"
+      },
+      "killed": true
+    },
+    {
+      "name": "block 0 left in the view",
+      "owner": "The storage-audit Challenge the view: blocks 1–15 of the audited file without block 0, a whole second file, the previous exchange, and a challenge that names block 0",
+      "failureMessages": [
+        "AssertionError: expected [ '0', '1', '2', '3', '4', '5', …(10) ] to deeply equal [ '1', '2', '3', '4', '5', '6', …(9) ]\n    at /tmp/storage-audit-challenge-mutations-9xl0SQ/src/challenge/por-game.test.ts:35:37\n    at async file:///home/claude/crypto-lab-storage-audit/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      ],
+      "otherFailures": [
+        "shared browser/Python fixtures cases.json: games drawn from fixed bytes, the view each program saw, its answer and the verdict",
+        "The storage-audit Challenge the worked program wins exactly as predicted: no-prf 1, reused-key 1, replayed-challenge 1, sw-private 0",
+        "The storage-audit Challenge the control — answer with block 0 as zero — wins only where tags carry no PRF; the starter never wins"
+      ],
+      "typecheckPassed": true,
+      "buildPassed": true,
+      "productionBundle": {
+        "file": "challenge-kit-BUN4chdF.js index-D2q8RfgU.js runtime-0e-4Gwwy.js student-challenge-D5SxwGdO.js trials.worker-DXA8fFdC.js",
+        "sha256": "240c16de072cfceadc2d6b8e817030cb4903c59163c47248219f4a5fd4efc7e4"
+      },
+      "productionBundleChanged": true,
+      "mutatedSha256": {
+        "src/challenge/por-game.ts": "58994cfd2903979cd58f182bc42fced312e2a7d3e2ba1e82a04aca494105e19b"
+      },
+      "killed": true
+    },
+    {
+      "name": "lost block not always challenged",
+      "owner": "The storage-audit Challenge the challenge is block 0 plus the three blocks with the smallest order bytes, ties by index",
+      "failureMessages": [
+        "AssertionError: expected [ 15, 5, 10, 14 ] to deeply equal [ +0, 5, 10, 14 ]\n    at /tmp/storage-audit-challenge-mutations-9xl0SQ/src/challenge/por-game.test.ts:55:68\n    at file:///home/claude/crypto-lab-storage-audit/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:1695:35\n    at file:///home/claude/crypto-lab-storage-audit/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:26\n    at file:///home/claude/crypto-lab-storage-audit/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:3402:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/claude/crypto-lab-storage-audit/node_modu"
+      ],
+      "otherFailures": [
+        "shared browser/Python fixtures cases.json: games drawn from fixed bytes, the view each program saw, its answer and the verdict",
+        "The storage-audit Challenge the worked program wins exactly as predicted: no-prf 1, reused-key 1, replayed-challenge 1, sw-private 0",
+        "The storage-audit Challenge the control — answer with block 0 as zero — wins only where tags carry no PRF; the starter never wins",
+        "The storage-audit Challenge the view: blocks 1–15 of the audited file without block 0, a whole second file, the previous exchange, and a challenge that names block 0"
+      ],
+      "typecheckPassed": true,
+      "buildPassed": true,
+      "productionBundle": {
+        "file": "challenge-kit-BUN4chdF.js index-zmDsG63a.js runtime-0e-4Gwwy.js student-challenge-Dz0W1a8K.js trials.worker-DXA8fFdC.js",
+        "sha256": "886226c8c8923bd7f4b3e32035d33b1235947d7a2aff3557bfb96392b9ed7c19"
+      },
+      "productionBundleChanged": true,
+      "mutatedSha256": {
+        "src/challenge/por-game.ts": "85ef238a532991062352c9567cf60271bac96982a2fb3a0d376c1004666bec64"
+      },
+      "killed": true
+    },
+    {
+      "name": "a second audit allowed",
+      "owner": "The storage-audit Challenge fails closed: audit with arguments or twice, an answer first, a malformed or out-of-range answer, sticky failure, a closed game",
+      "failureMessages": [
+        "Error: promise resolved \"{ …(7) }\" instead of rejecting\n    at _Assertion.__VITEST_REJECTS__ (file:///home/claude/crypto-lab-storage-audit/node_modules/vitest/dist/chunks/index.D5jWOaqm.js:2181:33)\n    at _Assertion.propertyGetter (file:///home/claude/crypto-lab-storage-audit/node_modules/chai/index.js:1607:27)\n    at Reflect.get (<anonymous>)\n    at Object.proxyGetter [as get] (file:///home/claude/crypto-lab-storage-audit/node_modules/chai/index.js:1696:22)\n    at /tmp/storage-audit-challenge-mutations-9xl0SQ/src/challenge/por-game.test.ts:68:42\n    at async file:///home/claude/crypto-lab-sto"
+      ],
+      "otherFailures": [],
+      "typecheckPassed": true,
+      "buildPassed": true,
+      "productionBundle": {
+        "file": "challenge-kit-BUN4chdF.js index-CqIEkspb.js runtime-0e-4Gwwy.js student-challenge-tFio_cri.js trials.worker-DXA8fFdC.js",
+        "sha256": "f82be56115ecbfc44b4cf916a806e9464758a17d550c66e85d8b08f90d58c4f2"
+      },
+      "productionBundleChanged": true,
+      "mutatedSha256": {
+        "src/challenge/por-game.ts": "da728ed517d68887af49782f1b0a8fad3a620d63d49f7f1cc8f246ce0ec0e86a"
+      },
+      "killed": true
+    },
+    {
+      "name": "arguments to audit accepted",
+      "owner": "The storage-audit Challenge fails closed: audit with arguments or twice, an answer first, a malformed or out-of-range answer, sticky failure, a closed game",
+      "failureMessages": [
+        "Error: promise resolved \"{ …(7) }\" instead of rejecting\n    at _Assertion.__VITEST_REJECTS__ (file:///home/claude/crypto-lab-storage-audit/node_modules/vitest/dist/chunks/index.D5jWOaqm.js:2181:33)\n    at _Assertion.propertyGetter (file:///home/claude/crypto-lab-storage-audit/node_modules/chai/index.js:1607:27)\n    at Reflect.get (<anonymous>)\n    at Object.proxyGetter [as get] (file:///home/claude/crypto-lab-storage-audit/node_modules/chai/index.js:1696:22)\n    at /tmp/storage-audit-challenge-mutations-9xl0SQ/src/challenge/por-game.test.ts:63:41\n    at async file:///home/claude/crypto-lab-sto"
+      ],
+      "otherFailures": [],
+      "typecheckPassed": true,
+      "buildPassed": true,
+      "productionBundle": {
+        "file": "challenge-kit-BUN4chdF.js index-BA6akAbl.js runtime-0e-4Gwwy.js student-challenge-B_z1lodQ.js trials.worker-DXA8fFdC.js",
+        "sha256": "9d9c0f315a4058f41f4720f6119d2db10d31a419741fbea139ef6fb244dd80ca"
+      },
+      "productionBundleChanged": true,
+      "mutatedSha256": {
+        "src/challenge/por-game.ts": "ee6ff60d8a90c1333e86e2e4ecead05d29814ca2ac9e8727c967dba0a8f020fe"
+      },
+      "killed": true
+    },
+    {
+      "name": "out-of-range answer accepted",
+      "owner": "The storage-audit Challenge fails closed: audit with arguments or twice, an answer first, a malformed or out-of-range answer, sticky failure, a closed game",
+      "failureMessages": [
+        "Error: promise resolved \"{ won: false, title: 'Rejected', …(3) }\" instead of rejecting\n    at _Assertion.__VITEST_REJECTS__ (file:///home/claude/crypto-lab-storage-audit/node_modules/vitest/dist/chunks/index.D5jWOaqm.js:2181:33)\n    at _Assertion.propertyGetter (file:///home/claude/crypto-lab-storage-audit/node_modules/chai/index.js:1607:27)\n    at Reflect.get (<anonymous>)\n    at Object.proxyGetter [as get] (file:///home/claude/crypto-lab-storage-audit/node_modules/chai/index.js:1696:22)\n    at /tmp/storage-audit-challenge-mutations-9xl0SQ/src/challenge/por-game.test.ts:75:64\n    at async fil"
+      ],
+      "otherFailures": [],
+      "typecheckPassed": true,
+      "buildPassed": true,
+      "productionBundle": {
+        "file": "challenge-kit-BUN4chdF.js index-m7yqL21A.js runtime-0e-4Gwwy.js student-challenge-Bv7WbD_e.js trials.worker-DXA8fFdC.js",
+        "sha256": "b3ba11379b2894e76f3888b77aad9a6c6078d283bda06fa1d947b834c92a4ea9"
+      },
+      "productionBundleChanged": true,
+      "mutatedSha256": {
+        "src/challenge/por-game.ts": "a3cb5d58664cb63faf8292e08f164fbaf4a9166864a721ab3f0cb18137e67d10"
+      },
+      "killed": true
+    },
+    {
+      "name": "extra answer keys accepted",
+      "owner": "The storage-audit Challenge fails closed: audit with arguments or twice, an answer first, a malformed or out-of-range answer, sticky failure, a closed game",
+      "failureMessages": [
+        "Error: promise resolved \"{ won: true, …(4) }\" instead of rejecting\n    at _Assertion.__VITEST_REJECTS__ (file:///home/claude/crypto-lab-storage-audit/node_modules/vitest/dist/chunks/index.D5jWOaqm.js:2181:33)\n    at _Assertion.propertyGetter (file:///home/claude/crypto-lab-storage-audit/node_modules/chai/index.js:1607:27)\n    at Reflect.get (<anonymous>)\n    at Object.proxyGetter [as get] (file:///home/claude/crypto-lab-storage-audit/node_modules/chai/index.js:1696:22)\n    at /tmp/storage-audit-challenge-mutations-9xl0SQ/src/challenge/por-game.test.ts:75:64\n    at async file:///home/claude/cry"
+      ],
+      "otherFailures": [],
+      "typecheckPassed": true,
+      "buildPassed": true,
+      "productionBundle": {
+        "file": "challenge-kit-BUN4chdF.js index-BL9Z3vcn.js runtime-0e-4Gwwy.js student-challenge-DJDTcjn1.js trials.worker-DXA8fFdC.js",
+        "sha256": "12f222fd6ef9db806dfa6e2d066fb73cf1f0917df672fea3538c9a49881b2c23"
+      },
+      "productionBundleChanged": true,
+      "mutatedSha256": {
+        "src/challenge/por-game.ts": "a08230f88107f7882883ce1ea4a13af2bebd470508dae07d77a922af0f88ef40"
+      },
+      "killed": true
+    },
+    {
+      "name": "answer before the audit accepted",
+      "owner": "The storage-audit Challenge fails closed: audit with arguments or twice, an answer first, a malformed or out-of-range answer, sticky failure, a closed game",
+      "failureMessages": [
+        "Error: promise resolved \"{ won: false, title: 'Rejected', …(3) }\" instead of rejecting\n    at _Assertion.__VITEST_REJECTS__ (file:///home/claude/crypto-lab-storage-audit/node_modules/vitest/dist/chunks/index.D5jWOaqm.js:2181:33)\n    at _Assertion.propertyGetter (file:///home/claude/crypto-lab-storage-audit/node_modules/chai/index.js:1607:27)\n    at Reflect.get (<anonymous>)\n    at Object.proxyGetter [as get] (file:///home/claude/crypto-lab-storage-audit/node_modules/chai/index.js:1696:22)\n    at /tmp/storage-audit-challenge-mutations-9xl0SQ/src/challenge/por-game.test.ts:71:56\n    at async fil"
+      ],
+      "otherFailures": [],
+      "typecheckPassed": true,
+      "buildPassed": true,
+      "productionBundle": {
+        "file": "challenge-kit-BUN4chdF.js index-CUEhGfKh.js runtime-0e-4Gwwy.js student-challenge-C47_JNsp.js trials.worker-DXA8fFdC.js",
+        "sha256": "492156b372616b84ad96e13f60e162d5681d8da996b5e1eb25000423aa3b2d30"
+      },
+      "productionBundleChanged": true,
+      "mutatedSha256": {
+        "src/challenge/por-game.ts": "605d29e395af939938046d336245f8d4828bfbba81e972e5b1c0325cf2950d6d"
+      },
+      "killed": true
+    },
+    {
+      "name": "forgotten sticky failure",
+      "owner": "The storage-audit Challenge fails closed: audit with arguments or twice, an answer first, a malformed or out-of-range answer, sticky failure, a closed game",
+      "failureMessages": [
+        "Error: promise resolved \"{ …(7) }\" instead of rejecting\n    at _Assertion.__VITEST_REJECTS__ (file:///home/claude/crypto-lab-storage-audit/node_modules/vitest/dist/chunks/index.D5jWOaqm.js:2181:33)\n    at _Assertion.propertyGetter (file:///home/claude/crypto-lab-storage-audit/node_modules/chai/index.js:1607:27)\n    at Reflect.get (<anonymous>)\n    at Object.proxyGetter [as get] (file:///home/claude/crypto-lab-storage-audit/node_modules/chai/index.js:1696:22)\n    at /tmp/storage-audit-challenge-mutations-9xl0SQ/src/challenge/por-game.test.ts:64:40\n    at async file:///home/claude/crypto-lab-sto"
+      ],
+      "otherFailures": [],
+      "typecheckPassed": true,
+      "buildPassed": true,
+      "productionBundle": {
+        "file": "challenge-kit-BUN4chdF.js index-CTBOcrJe.js runtime-0e-4Gwwy.js student-challenge-COto6xLh.js trials.worker-DXA8fFdC.js",
+        "sha256": "6530fd8097fd2b26fde45ea411cd071d76c9eba1a611fe80c596c77cd1b8b9f9"
+      },
+      "productionBundleChanged": true,
+      "mutatedSha256": {
+        "src/challenge/por-game.ts": "818916b884282123ce6501c350caa749a8123c034bd79f8c8e784ea9dbb8a1a3"
+      },
+      "killed": true
+    },
+    {
+      "name": "secrets not from crypto randomness",
+      "owner": "The storage-audit Challenge draws exactly 734 random bytes per game in one call, and refuses a bad random source",
+      "failureMessages": [
+        "AssertionError: expected 735 to be 734 // Object.is equality\n    at Object.randomBytes (/tmp/storage-audit-challenge-mutations-9xl0SQ/src/challenge/por-game.test.ts:86:82)\n    at createPorGame (/tmp/storage-audit-challenge-mutations-9xl0SQ/src/challenge/por-game.ts:138:26)\n    at /tmp/storage-audit-challenge-mutations-9xl0SQ/src/challenge/por-game.test.ts:86:11\n    at file:///home/claude/crypto-lab-storage-audit/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:1695:35\n    at file:///home/claude/crypto-lab-storage-audit/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:26\n    at file:///home/"
+      ],
+      "otherFailures": [],
+      "typecheckPassed": true,
+      "buildPassed": true,
+      "productionBundle": {
+        "file": "challenge-kit-BUN4chdF.js index-DXecha_8.js runtime-0e-4Gwwy.js student-challenge-ooIOWEez.js trials.worker-DXA8fFdC.js",
+        "sha256": "79af52b9dfe5591fe3206a91fbfd357bffd518a6ebf2a479da81b3051608c8b5"
+      },
+      "productionBundleChanged": true,
+      "mutatedSha256": {
+        "src/challenge/por-game.ts": "d1b72d56dff311beccdf691314e752dcf6bd70f10322b33c6ed142a1e960ac58"
+      },
+      "killed": true
+    }
+  ],
+  "restoredPassed": 7,
+  "restoredBundle": {
+    "file": "challenge-kit-BUN4chdF.js index-CK-cEVEt.js runtime-0e-4Gwwy.js student-challenge-C2h4ukoz.js trials.worker-DXA8fFdC.js",
+    "sha256": "284033e474b7ad43042c1cf1e2e65abe8fd9953cf4b319a9f124b570e2e7bb85"
+  },
+  "restored": true,
+  "allKilled": true
+}

@@ -16,8 +16,8 @@ import { spawnSync } from 'node:child_process';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const temporary = mkdtempSync(join(tmpdir(), 'storage-audit-challenge-mutations-'));
-const CHALLENGE = "src/challenge/agg-game.ts";
-const TESTS = ["src/challenge/agg-game.test.ts", "src/challenge/fixtures.test.ts"];
+const CHALLENGE = "src/challenge/por-game.ts";
+const TESTS = ["src/challenge/por-game.test.ts", "src/challenge/fixtures.test.ts"];
 const digest = (text) => createHash('sha256').update(text).digest('hex');
 // The game ships in the lazily loaded Challenge chunk, so the production build is
 // fingerprinted over every script asset, not the index entry alone.
@@ -33,33 +33,37 @@ const lockedRunner = JSON.parse(readFileSync(join(root, 'package-lock.json'), 'u
 
 /** Each mutation names the test title that must fail with an assertion. */
 const owners = {
-  "inverted scorer": "the worked program wins exactly as predicted: single-mask 1, double-mask 0, two-rounds 1, fixed-cohort 0",
-  "a second round always allowed": "fails closed: a bad drop list, too many rounds, a changed cohort, an answer first, a malformed answer, sticky failure",
-  "self mask switched off": "the worked program wins exactly as predicted: single-mask 1, double-mask 0, two-rounds 1, fixed-cohort 0",
-  "cohort never fixed": "fails closed: a bad drop list, too many rounds, a changed cohort, an answer first, a malformed answer, sticky failure",
-  "late messages withheld": "the view: every masked input, rebuilt masks only for claimed dropouts and self masks only for the rest, and the true sum",
-  "self masks shown for claimed dropouts": "the view: every masked input, rebuilt masks only for claimed dropouts and self masks only for the rest, and the true sum",
-  "too many dropouts accepted": "fails closed: a bad drop list, too many rounds, a changed cohort, an answer first, a malformed answer, sticky failure",
-  "duplicate dropouts accepted": "fails closed: a bad drop list, too many rounds, a changed cohort, an answer first, a malformed answer, sticky failure",
-  "forgotten sticky failure": "fails closed: a bad drop list, too many rounds, a changed cohort, an answer first, a malformed answer, sticky failure",
-  "any answer accepted": "fails closed: a bad drop list, too many rounds, a changed cohort, an answer first, a malformed answer, sticky failure",
-  "answer before a round accepted": "fails closed: a bad drop list, too many rounds, a changed cohort, an answer first, a malformed answer, sticky failure",
-  "secrets not from crypto randomness": "draws exactly 16 random bytes per game, two per user, and refuses a bad random source",
+  "inverted scorer": "the worked program wins exactly as predicted: no-prf 1, reused-key 1, replayed-challenge 1, sw-private 0",
+  "PRF term dropped in every exercise": "the worked program wins exactly as predicted: no-prf 1, reused-key 1, replayed-challenge 1, sw-private 0",
+  "second file never shares the key": "the worked program wins exactly as predicted: no-prf 1, reused-key 1, replayed-challenge 1, sw-private 0",
+  "challenge never replayed": "the worked program wins exactly as predicted: no-prf 1, reused-key 1, replayed-challenge 1, sw-private 0",
+  "challenge always replayed": "the worked program wins exactly as predicted: no-prf 1, reused-key 1, replayed-challenge 1, sw-private 0",
+  "block 0 left in the view": "the view: blocks 1–15 of the audited file without block 0, a whole second file, the previous exchange, and a challenge that names block 0",
+  "lost block not always challenged": "the challenge is block 0 plus the three blocks with the smallest order bytes, ties by index",
+  "a second audit allowed": "fails closed: audit with arguments or twice, an answer first, a malformed or out-of-range answer, sticky failure, a closed game",
+  "arguments to audit accepted": "fails closed: audit with arguments or twice, an answer first, a malformed or out-of-range answer, sticky failure, a closed game",
+  "out-of-range answer accepted": "fails closed: audit with arguments or twice, an answer first, a malformed or out-of-range answer, sticky failure, a closed game",
+  "extra answer keys accepted": "fails closed: audit with arguments or twice, an answer first, a malformed or out-of-range answer, sticky failure, a closed game",
+  "answer before the audit accepted": "fails closed: audit with arguments or twice, an answer first, a malformed or out-of-range answer, sticky failure, a closed game",
+  "forgotten sticky failure": "fails closed: audit with arguments or twice, an answer first, a malformed or out-of-range answer, sticky failure, a closed game",
+  "secrets not from crypto randomness": "draws exactly 734 random bytes per game in one call, and refuses a bad random source",
 };
 
 /** [name, [[file, before, after], ...]] — each anchor must occur exactly once. */
 const mutations = [
-  ["inverted scorer", [[CHALLENGE, "const won = a.x0 === inputs[0];", "const won = a.x0 !== inputs[0];"]]],
-  ["a second round always allowed", [[CHALLENGE, "if (claims.length >= ex.rounds) throw new RangeError(ROUNDS_MESSAGE);", "if (claims.length >= ex.rounds + 1) throw new RangeError(ROUNDS_MESSAGE);"]]],
-  ["self mask switched off", [[CHALLENGE, "const view = await playRound(inputs, ex.selfMask, dropped);", "const view = await playRound(inputs, ex.selfMask && ex.rounds > 1, dropped);"]]],
-  ["cohort never fixed", [[CHALLENGE, "if (ex.fixedCohort && claims.length > 0 && claims[0].join() !== dropped.join())", "if (ex.fixedCohort && claims.length > 9 && claims[0].join() !== dropped.join())"]]],
-  ["late messages withheld", [[CHALLENGE, "    masked[String(u)] = y[0];\n", "    if (!dropped.includes(u)) masked[String(u)] = y[0];\n"]]],
-  ["self masks shown for claimed dropouts", [[CHALLENGE, "  for (const [u, seed] of agg.selfSeeds) selfMasks[String(u)] = prg(seed, 1)[0];", "  for (const [u, seed] of agg.selfSeeds) selfMasks[String(u)] = prg(seed, 1)[0];\n  for (const u of dropped) if (selfMask) selfMasks[String(u)] = 0;"]]],
-  ["too many dropouts accepted", [[CHALLENGE, "Array.isArray(v) && v.length <= MAX_DROPPED &&", "Array.isArray(v) && v.length <= MAX_DROPPED + 1 &&"]]],
-  ["duplicate dropouts accepted", [[CHALLENGE, " && new Set(v).size === v.length;", " && new Set(v).size > 0 || (Array.isArray(v) && v.length === 0);"]]],
+  ["inverted scorer", [[CHALLENGE, "const won = result.accepted;", "const won = !result.accepted;"]]],
+  ["PRF term dropped in every exercise", [[CHALLENGE, "f: id === 'no-prf' ? new Array<bigint>(BLOCKS).fill(0n) : await prfAll(k, BLOCKS)", "f: id !== 'sw-private' || k.length > 0 ? new Array<bigint>(BLOCKS).fill(0n) : await prfAll(k, BLOCKS)"]]],
+  ["second file never shares the key", [[CHALLENGE, "const b = id === 'reused-key' ? a :", "const b = id === 'reused-key' && BLOCKS < 0 ? a :"]]],
+  ["challenge never replayed", [[CHALLENGE, "const current = id === 'replayed-challenge' ? previous :", "const current = id === 'replayed-challenge' && BLOCKS < 0 ? previous :"]]],
+  ["challenge always replayed", [[CHALLENGE, "const current = id === 'replayed-challenge' ? previous :", "const current = id !== 'no-prf' ? previous :"]]],
+  ["block 0 left in the view", [[CHALLENGE, "xs.flatMap((x, i) => (i === LOST ? [] : [[String(i), hex32(x)]]))", "xs.flatMap((x, i) => (i === LOST && BLOCKS < 0 ? [] : [[String(i), hex32(x)]]))"]]],
+  ["lost block not always challenged", [[CHALLENGE, "  return [LOST, ...others].map((i, j) => ({ i, nu: elementOf(nus.subarray(16 * j, 16 * j + 16)) }));", "  return [others[0] + 100 > 0 ? 15 : LOST, ...others].map((i, j) => ({ i, nu: elementOf(nus.subarray(16 * j, 16 * j + 16)) }));"]]],
+  ["a second audit allowed", [[CHALLENGE, "if (!noArgs || audited) return fail(new RangeError(AUDIT_MESSAGE));", "if (!noArgs) return fail(new RangeError(AUDIT_MESSAGE));"]]],
+  ["arguments to audit accepted", [[CHALLENGE, "if (!noArgs || audited) return fail(new RangeError(AUDIT_MESSAGE));", "if ((!noArgs && BLOCKS < 0) || audited) return fail(new RangeError(AUDIT_MESSAGE));"]]],
+  ["out-of-range answer accepted", [[CHALLENGE, "if (!ok || parseElement(mu) === null || parseElement(sigma) === null) return fail(new TypeError(RETURN_MESSAGE));", "if (!ok || typeof mu !== 'string' || typeof sigma !== 'string' || parseElement('0') === null) return fail(new TypeError(RETURN_MESSAGE));"]]],
+  ["extra answer keys accepted", [[CHALLENGE, "Object.keys(raw).sort().join() === 'mu,sigma'", "Object.keys(raw).sort().join().startsWith('mu,sigma')"]]],
+  ["answer before the audit accepted", [[CHALLENGE, "if (!audited) return fail(new Error(FIRST_MESSAGE));", "if (!audited && BLOCKS < 0) return fail(new Error(FIRST_MESSAGE));"]]],
   ["forgotten sticky failure", [[CHALLENGE, "    if (failure) throw failure;\n    if (closed)", "    if (closed)"]]],
-  ["any answer accepted", [[CHALLENGE, "if (!(typeof x0 === 'number' && Number.isInteger(x0) && x0 >= 0 && x0 < R)) return fail(new TypeError(RETURN_MESSAGE));", "if (!(typeof x0 === 'number')) return fail(new TypeError(RETURN_MESSAGE));"]]],
-  ["answer before a round accepted", [[CHALLENGE, "if (claims.length === 0) return fail(new Error(FIRST_MESSAGE));", "if (claims.length < 0) return fail(new Error(FIRST_MESSAGE));"]]],
   ["secrets not from crypto randomness", [[CHALLENGE, "const bytes = platform.randomBytes(GAME_BYTES);", "const bytes = platform.randomBytes(GAME_BYTES + 1).slice(0, GAME_BYTES);"]]],
 ];
 
