@@ -101,7 +101,8 @@ test('no innerHTML sink anywhere in the UI', () => {
 test('browser claims pin the KATs, the honest and cheating audits, the rebuild and the negative claim', () => {
   assert.match(claims, /the negative claim: one dropped block in 1,000 passes a ten-block audit with every check green/);
   assert.match(claims, /the brief’s fixed audit: KAT A and B on the page, re-derived with node:crypto/);
-  assert.match(claims, /a cheating server: every audit failed exactly when it hit a bad block/);
+  assert.match(claims, /a cheating server: in the run every miss passed and every hit was rejected/);
+  assert.match(claims, /two bad blocks that cancel \(review S1\)/);
   assert.match(claims, /reconstruction: half the blocks rebuild the file byte for byte/);
   assert.match(claims, /encode and tag: every data block, parity block and tag re-derived outside the page/);
 });

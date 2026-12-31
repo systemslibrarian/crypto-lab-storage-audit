@@ -1,6 +1,19 @@
 /**
- * Detection probability (Ateniese et al., CCS 2007, §5.1) and the measured
- * detection rate of real audits.
+ * Hit probability (Ateniese et al., CCS 2007, §5.1, who call it the detection
+ * probability), the rejection probability of the lab's two servers, and the
+ * measured rates of real audits.
+ *
+ * Three different statements (outside review of 2026-12-31, finding S1):
+ *   hit        P(the challenge names at least one bad block) — the exact
+ *              hypergeometric value below; a property of the sampling alone.
+ *   rejection  P(the verifier rejects). A hit is necessary for rejection but not
+ *              sufficient: with h bad blocks challenged, the altering server is
+ *              accepted exactly when the weights on them sum to 0 mod p (the
+ *              dropping server when Σ ν_i·f_k(i) = 0), which uniform non-zero
+ *              weights do with probability a_h ≤ 1/(p − 1). So
+ *              rejection = hit − ε with 0 ≤ ε ≤ P(two or more hits)/(p − 1).
+ *   retrievability  Shacham–Waters Theorem 4.3, about an extractor; nothing an
+ *              experiment of single audits measures (exhibit 07).
  *
  * With n blocks, d of them corrupted, and c distinct blocks challenged
  * uniformly without replacement, the audit misses every corrupted block with
@@ -11,7 +24,7 @@
  *
  * and Ateniese et al. bound it: 1 − ((n − d)/n)^c ≤ P ≤ 1 − ((n − c + 1 − d)/(n − c + 1))^c.
  */
-import { BLOCK_BYTES, bytesToBig } from '../por/field';
+import { BLOCK_BYTES, bytesToBig, inv, mul, sub } from '../por/field';
 import { PrivateVerifier, toWire, type WireChallengeItem } from '../por/audit';
 import type { ClientState, RandomBytes } from '../por/params';
 import type { ServerResponse, StorageServer } from '../server/sim';
@@ -21,7 +34,7 @@ function check(n: number, d: number, c: number): void {
   if (d > n || c > n) throw new RangeError('need d ≤ n and c ≤ n');
 }
 
-/** Exact P(detect), sampling without replacement. */
+/** Exact P(hit) — at least one bad block challenged — sampling without replacement. */
 export function exactDetection(n: number, d: number, c: number): number {
   check(n, d, c);
   if (c > n - d) return 1;
@@ -43,7 +56,56 @@ export function pdpBounds(n: number, d: number, c: number): { lo: number; hi: nu
   return { lo: 1 - ((n - d) / n) ** c, hi: c > n - d ? 1 : 1 - ((n - c + 1 - d) / (n - c + 1)) ** c };
 }
 
-/** The smallest c with exact P(detect) ≥ target, or null if none. */
+/**
+ * The first two terms of the hypergeometric distribution of h, the number of bad
+ * blocks a challenge names: P(h = 0), P(h = 1), and the rest, P(h ≥ 2).
+ * P(h = 1) = d·C(n − d, c − 1)/C(n, c) = (d·c/n)·Π_{j=0}^{c−2} (n − d − j)/(n − 1 − j).
+ */
+export function hitsHead(n: number, d: number, c: number): { none: number; one: number; atLeastTwo: number } {
+  check(n, d, c);
+  const none = 1 - exactDetection(n, d, c);
+  let one = 0;
+  if (d > 0 && c > 0) {
+    one = (d * c) / n;
+    for (let j = 0; j <= c - 2; j++) one *= (n - d - j) / (n - 1 - j);
+  }
+  // Two hits need two bad blocks and two challenged ones; say so exactly rather than leave float dust.
+  return { none, one, atLeastTwo: d < 2 || c < 2 ? 0 : Math.max(0, 1 - none - one) };
+}
+
+/**
+ * a_h: the probability that h independent weights, uniform on Z_p \ {0}, sum to
+ * 0 mod p — the chance that h challenged bad blocks cancel. Exact rational:
+ * a_h = ((p − 1)^(h−1) + (−1)^h) / (p·(p − 1)^(h−1)). a_1 = 0, a_2 = 1/(p − 1),
+ * and a_h ≤ 1/(p − 1) for every h.
+ */
+export function cancelProbability(h: number, p: bigint): { num: bigint; den: bigint } {
+  if (!Number.isInteger(h) || h < 1) throw new RangeError('h must be a whole number ≥ 1');
+  const q = (p - 1n) ** BigInt(h - 1);
+  return { num: q + (h % 2 === 0 ? 1n : -1n), den: p * q };
+}
+
+/**
+ * The gap between hit and rejection for the lab's servers: rejection = hit − ε,
+ * 0 ≤ ε ≤ epsMax = P(h ≥ 2)/(p − 1). (For the dropping server this assumes
+ * f_k(i) ≠ 0 for every dropped block, which fails with probability 1/p each.)
+ */
+export function rejectionGap(n: number, d: number, c: number, p: bigint): { hit: number; atLeastTwo: number; epsMax: number } {
+  const { atLeastTwo } = hitsHead(n, d, c);
+  return { hit: exactDetection(n, d, c), atLeastTwo, epsMax: atLeastTwo / Number(p - 1n) };
+}
+
+/**
+ * The second weight of a challenge on two bad blocks a and b that makes the
+ * aggregate verify anyway. Altering server (each block + 1): ν_b = −ν_a.
+ * Dropping server (block and tag answered as 0): the check misses ν_a·f_k(a) + ν_b·f_k(b),
+ * so ν_b = −ν_a·f_k(a)/f_k(b).
+ */
+export function cancellingWeight(mode: 'drop' | 'alter', nuA: bigint, fA: bigint, fB: bigint): bigint {
+  return mode === 'alter' ? sub(0n, nuA) : sub(0n, mul(nuA, mul(fA, inv(fB))));
+}
+
+/** The smallest c with exact P(hit) ≥ target, or null if none. */
 export function smallestC(n: number, d: number, target: number): number | null {
   for (let c = 1; c <= n; c++) if (exactDetection(n, d, c) >= target) return c;
   return null;

@@ -1,8 +1,8 @@
-import { hex32, toHex } from '../por/field';
+import { hex32, P, toHex } from '../por/field';
 import { PrivateVerifier, toWire } from '../por/audit';
-import { webRandom } from '../por/params';
+import { randomElement, webRandom } from '../por/params';
 import { setup, type ExperimentRequest, type ExperimentResult, type Mode } from '../stats/experiment';
-import { approxDetection, exactDetection, pdpBounds, smallestC } from '../stats/trials';
+import { approxDetection, cancellingWeight, exactDetection, pdpBounds, rejectionGap, smallestC } from '../stats/trials';
 import { wilson } from '../rng';
 import { checkList } from './checks';
 import { bigStrip } from './strip';
@@ -15,6 +15,11 @@ export const NEGATIVE_CLAIM =
 export const BUDGET_MS = 30_000;
 const SVG = 'http://www.w3.org/2000/svg';
 const f5 = (x: number): string => x.toFixed(5);
+/** 5.0e-39 → “5.0 × 10⁻³⁹”. */
+export const sci = (x: number): string => {
+  const [m, e] = x.toExponential(1).split('e');
+  return `${m} × 10${e.replace(/^\+/, '').replace(/[-0-9]/g, (ch) => '⁻⁰¹²³⁴⁵⁶⁷⁸⁹'['-0123456789'.indexOf(ch)])}`;
+};
 
 interface Point { readonly c: number; readonly k: number; readonly n: number }
 
@@ -84,16 +89,20 @@ export function renderCheatPanel(root: HTMLElement): void {
     }
     const { n, d, c } = r;
     const b = pdpBounds(n, d, c);
+    const gap = rejectionGap(n, d, c, P);
     const c95 = d > 0 ? smallestC(n, d, 0.95) : null;
     const c99 = d > 0 ? smallestC(n, d, 0.99) : null;
     formula.replaceChildren(
       h(
         'dl',
         { class: 'readout', id: 'cs-formula-values' },
-        h('dt', {}, 'Exact: 1 − C(n − d, c) / C(n, c)'), h('dd', {}, h('strong', { 'data-field': 'exact' }, f5(exactDetection(n, d, c))), ' (without replacement — what the audits do)'),
+        h('dt', {}, 'Hit probability, exact: 1 − C(n − d, c) / C(n, c)'), h('dd', {}, h('strong', { 'data-field': 'exact' }, f5(exactDetection(n, d, c))), ' — the chance a challenge names at least one bad block (without replacement, as the audits draw)'),
         h('dt', {}, 'Approximation: 1 − (1 − d/n)^c'), h('dd', { 'data-field': 'approx' }, `${f5(approxDetection(n, d, c))} (as if blocks were drawn with replacement)`),
+        h('dt', {}, 'Rejection probability, this server'), h('dd', { 'data-field': 'reject', 'data-eps-max': String(gap.epsMax) }, gap.epsMax === 0
+          ? `equal to the hit probability: with ${d < 2 ? 'fewer than two bad blocks' : 'one block per challenge'} a challenge cannot name two bad blocks, and one bad block is always caught`
+          : `the hit probability minus ε, where 0 ≤ ε ≤ P(two or more hits) / (p − 1) = ${f5(gap.atLeastTwo)} / (p − 1) ≈ ${sci(gap.epsMax)}: two or more bad blocks go unnoticed only if their weights cancel mod p`),
         h('dt', {}, 'Ateniese et al.’s bounds'), h('dd', { 'data-field': 'bounds' }, `${f5(b.lo)} ≤ exact ≤ ${f5(b.hi)}`),
-        h('dt', {}, 'Smallest c for 95% / 99%'), h('dd', { 'data-field': 'smallest' }, d === 0 ? 'none: there is nothing to detect' : `${c95} / ${c99} blocks`),
+        h('dt', {}, 'Smallest c for a 95% / 99% hit'), h('dd', { 'data-field': 'smallest' }, d === 0 ? 'none: there is nothing to detect' : `${c95} / ${c99} blocks`),
       ),
     );
     const key = `${n}/${d}/${r.mode}`;
@@ -131,6 +140,10 @@ export function renderCheatPanel(root: HTMLElement): void {
   function showResult(res: ExperimentResult): void {
     const detected = res.records.filter((r) => !r.accepted).length;
     const done = res.records.length;
+    const hit = res.records.filter((r) => r.hits > 0).length;
+    const hitAccepted = res.records.filter((r) => r.hits > 0 && r.accepted).length;
+    const missRejected = res.records.filter((r) => r.hits === 0 && !r.accepted).length;
+    const runEps = rejectionGap(res.n, res.d, res.c, P).epsMax;
     if (!res.completed) {
       out.replaceChildren(verdict('fail', `NOT COMPLETED WITHIN THE BUDGET — ${done} of ${res.audits} audits ran in ${BUDGET_MS / 1000} seconds. No rate is reported for an unfinished run.`));
       out.querySelector('.verdict')?.setAttribute('data-verdict', 'incomplete');
@@ -148,17 +161,20 @@ export function renderCheatPanel(root: HTMLElement): void {
         h('dt', {}, 'Audits run'), h('dd', { 'data-field': 'audits' }, String(done)),
         h('dt', {}, 'Blocks challenged per audit'), h('dd', { 'data-field': 'c' }, String(res.c)),
         h('dt', {}, 'Block reads in all'), h('dd', {}, (done * res.c).toLocaleString('en-US')),
-        h('dt', {}, 'Audits that failed (detected)'), h('dd', { 'data-field': 'detected' }, String(detected)),
-        h('dt', {}, 'Measured detection rate'), h('dd', {}, h('strong', { 'data-field': 'rate' }, f5(detected / done))),
+        h('dt', {}, 'Audits that hit a bad block'), h('dd', {}, h('span', { 'data-field': 'hits' }, String(hit)), ' — measured hit rate ', h('span', { 'data-field': 'hit-rate' }, f5(hit / done))),
+        h('dt', {}, 'Audits the verifier rejected'), h('dd', { 'data-field': 'detected' }, String(detected)),
+        h('dt', {}, 'Measured rejection rate'), h('dd', {}, h('strong', { 'data-field': 'rate' }, f5(detected / done))),
         h('dt', {}, '95% interval (Wilson)'), h('dd', { 'data-field': 'ci' }, `${f5(ci.lo)} to ${f5(ci.hi)}`),
-        h('dt', {}, 'Exact formula'), h('dd', { 'data-field': 'exact-again' }, `${f5(exact)} — ${exact >= ci.lo && exact <= ci.hi ? 'inside' : 'outside'} the interval in this run`),
+        h('dt', {}, 'Hits the verifier accepted'), h('dd', { 'data-field': 'hit-accepted' }, `${hitAccepted} — ${runEps === 0 ? 'none can be: no audit here can name two bad blocks, and one is always caught' : `only weights that cancel allow one; the chance of even one in ${done} audits is at most ${sci(runEps * done)}`}`),
+        h('dt', {}, 'Misses the verifier rejected'), h('dd', { 'data-field': 'miss-rejected' }, `${missRejected} (an honest answer always verifies)`),
+        h('dt', {}, 'Exact hit probability'), h('dd', { 'data-field': 'exact-again' }, `${f5(exact)} — ${exact >= ci.lo && exact <= ci.hi ? 'inside' : 'outside'} the rejection rate’s interval in this run`),
       ),
       all
         ? verdict('fail', `EVERY AUDIT FAILED — the server holds none of the ${res.n} blocks. The data is gone.`)
         : res.d === 0
           ? verdict('pass', `ALL ${done} AUDITS PASSED — the server kept every block.`)
           : verdict('alarm', `${detected} OF ${done} AUDITS CAUGHT THE SERVER — ${done - detected} passed although ${res.d} blocks were ${res.mode === 'drop' ? 'gone' : 'altered'}.`),
-      h('p', { class: 'help' }, 'This is a statistical demonstration: the number changes from run to run. The tests check the formula exactly, and check that every audit failed exactly when it challenged a bad block — never this rate.'),
+      h('p', { class: 'help' }, `This is a statistical demonstration: the numbers change from run to run. In this run ${hit} audits hit a bad block and ${detected} were rejected. That every miss passed is correctness and always holds; that every hit was rejected is an observation of this run, not a theorem — see “Two bad blocks that cancel” below. The tests check the formulas exactly, never this rate.`),
       rawData('cs-raw', 'The run as data', res),
     );
     out.querySelector('.verdict')?.setAttribute('data-verdict', all ? 'data-gone' : res.d === 0 ? 'all-passed' : 'measured');
@@ -241,11 +257,47 @@ export function renderCheatPanel(root: HTMLElement): void {
     fxOut.querySelector('.verdict')?.setAttribute('data-verdict', missed ? 'passed-block-missing' : 'detected');
   });
 
+  // ── Two altered blocks whose weights cancel (review S1) ────────────────────
+  const cancelRun = h('button', { type: 'button', class: 'btn btn-primary', id: 'cs-cancel-run' }, 'Build a cancelling challenge');
+  const cancelOut = h('div', { id: 'cs-cancel-out', 'aria-live': 'polite' });
+  cancelRun.addEventListener('click', async () => {
+    cancelRun.setAttribute('disabled', '');
+    cancelOut.setAttribute('aria-busy', 'true');
+    const s = await setup(100, 2, 'alter', webRandom);
+    const [a, b] = [...s.corrupted].sort((x, y) => x - y);
+    const verifier = new PrivateVerifier(s.state, webRandom, s.prfCache);
+    const others = verifier.challenge(10).filter((x) => x.i !== a && x.i !== b).slice(0, 8);
+    const nuA = randomElement(webRandom);
+    const nuB = cancellingWeight('alter', nuA, s.prfCache[a], s.prfCache[b]);
+    const q = [{ i: a, nu: nuA }, { i: b, nu: nuB }, ...others];
+    const control = [{ i: a, nu: nuA }, { i: b, nu: randomElement(webRandom) }, ...others];
+    const wire = toWire(q);
+    const wireControl = toWire(control);
+    const response = s.server.respond(wire);
+    const responseControl = s.server.respond(wireControl);
+    const r = await verifier.verify(q, response);
+    const rc = await verifier.verify(control, responseControl);
+    cancelRun.removeAttribute('disabled');
+    cancelOut.removeAttribute('aria-busy');
+    cancelOut.replaceChildren(
+      bigStrip('cs-cancel-strip', 100, [a, b], 'altered'),
+      h('p', {}, `Altered blocks: #${a} and #${b}, both challenged. Weights on them: ν = ${hex32(nuA)} and p − ν = ${hex32(nuB)}.`),
+      checkList('cs-cancel-checks', r.rows),
+      r.accepted
+        ? verdict('alarm', `ACCEPTED — AND BOTH CHALLENGED BAD BLOCKS ARE ALTERED. The two +1 changes enter μ as ν + (p − ν) ≡ 0, so the equation holds. Random weights do this with probability 1/(p − 1) ≈ ${sci(1 / Number(P - 1n))} per audit with two hits.`)
+        : verdict('fail', 'REJECTED — the weights did not cancel.'),
+      h('p', { 'data-field': 'control' }, rc.accepted ? 'Control (second weight drawn at random): accepted.' : 'Control, the same challenge with the second weight drawn at random: rejected ✕ — the hits are caught unless the weights cancel.'),
+      rawData('cs-cancel-raw', 'Both challenges as data', { n: 100, altered: [a, b], alpha: hex32(s.state.alpha), prfKey: toHex(s.state.prfKey), challenge: wire, response, accepted: r.accepted, control: { challenge: wireControl, response: responseControl, accepted: rc.accepted } }),
+    );
+    cancelOut.querySelector('.verdict')?.setAttribute('data-verdict', r.accepted ? 'accepted-hits-cancelled' : 'rejected');
+    cancelOut.querySelector('[data-field="control"]')?.setAttribute('data-accepted', String(rc.accepted));
+  });
+
   root.replaceChildren(
     panelIntro(
       'A cheating server',
-      'Now the server misbehaves. It silently loses some blocks — or changes them — and answers every audit anyway, filling in zero for what it lost. An audit catches it only if the challenge happens to name a bad block. How often is that?',
-      'Ateniese et al. worked it out: with n blocks, d of them bad and c challenged, the audit misses every bad block with probability C(n − d, c)/C(n, c). Run real audits — fresh challenges, the server’s real answers, the client’s real check — and set the measured rate beside the formula.',
+      'Now the server misbehaves. It silently loses some blocks — or changes them — and answers every audit anyway, filling in zero for what it lost. An audit can catch it only if the challenge happens to name a bad block — a hit. How often is that, and is a hit always caught?',
+      'Ateniese et al. worked out the first: with n blocks, d of them bad and c challenged, the challenge misses every bad block with probability C(n − d, c)/C(n, c). Run real audits — fresh challenges, the server’s real answers, the client’s real check — and set the measured hit and rejection rates beside the formula.',
     ),
     h(
       'div',
@@ -269,6 +321,21 @@ export function renderCheatPanel(root: HTMLElement): void {
       h('p', {}, 'The server has lost exactly one block of 1,000. The client runs one audit of 10 random blocks. Every check the client makes is real.'),
       fxRun,
       fxOut,
+    ),
+    h(
+      'section',
+      { class: 'fixture-card', id: 'cs-cancel', 'aria-labelledby': 'cs-cancel-title' },
+      h('h3', { id: 'cs-cancel-title' }, 'Two bad blocks that cancel'),
+      h('p', {}, 'A hit is not a guaranteed rejection. The altering server adds 1 to each bad block and keeps its tag, so its μ is off by the sum of the weights on the bad blocks it was asked for. If those weights sum to 0 mod p, the error vanishes. Here the page builds such a challenge on purpose — weights ν and p − ν on two altered blocks, plus eight good blocks — and, beside it, the same challenge with the second weight drawn at random.'),
+      cancelRun,
+      cancelOut,
+    ),
+    h(
+      'dl',
+      { class: 'readout', id: 'cs-statements' },
+      h('dt', {}, 'Hit'), h('dd', {}, 'The challenge names at least one bad block. Exact: 1 − C(n − d, c)/C(n, c). A property of the sampling, true of any scheme that samples this way.'),
+      h('dt', {}, 'Rejection'), h('dd', {}, 'The verifier’s equation fails. For these two servers it needs a hit, and one bad block is always caught; two or more are missed only when their weights cancel, which fresh uniform weights do with probability at most 1/(p − 1) per audit. So the rejection probability is the hit probability minus at most P(two or more hits)/(p − 1).'),
+      h('dt', {}, 'Retrievability'), h('dd', {}, 'Whether the whole file can be got back. That is the extractor theorem in exhibit 07, about a server that passes a fraction of many audits; these runs use the lab’s test blocks and attempt no extraction.'),
     ),
     threatModel({
       attacker: 'The storage server: it chooses which blocks to lose or change, and answers every audit.',

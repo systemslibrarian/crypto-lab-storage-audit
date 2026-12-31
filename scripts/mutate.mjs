@@ -88,7 +88,7 @@ export const MUTATIONS = [
     anchor: "    this.tags = file.tags.map((s, i) => (behaviour.kind === 'drop' && behaviour.blocks.has(i) ? null : s));",
     replace: '    this.tags = file.tags.map((s) => s);',
     prelude: { anchor: "(behaviour.kind === 'drop' && behaviour.blocks.has(i) ? null : behaviour.kind === 'alter'", replace: "(behaviour.kind === 'alter'" },
-    owner: CLAIM('a cheating server: every audit failed exactly when it hit a bad block'),
+    owner: CLAIM('a cheating server: in the run every miss passed and every hit was rejected'),
   },
   {
     id: 'M09', what: 'the rebuild goes ahead with k − 1 blocks',
@@ -140,11 +140,11 @@ export const MUTATIONS = [
     owner: CLAIM('the negative claim: one dropped block in 1,000 passes a ten-block audit'),
   },
   {
-    id: 'M16', what: 'the measured detection rate shown over N + 1 audits (display)',
+    id: 'M16', what: 'the measured rejection rate shown over N + 1 audits (display)',
     file: 'src/ui/cheatPanel.ts',
     anchor: "h('strong', { 'data-field': 'rate' }, f5(detected / done))",
     replace: "h('strong', { 'data-field': 'rate' }, f5(detected / (done + 1)))",
-    owner: CLAIM('a cheating server: every audit failed exactly when it hit a bad block'),
+    owner: CLAIM('a cheating server: in the run every miss passed and every hit was rejected'),
   },
   {
     id: 'M17', what: 'the per-block reply counted without its MACs (display)',
@@ -187,6 +187,63 @@ export const MUTATIONS = [
     anchor: '--text-dim: #b3bdc8;',
     replace: '--text-dim: #4a525c;',
     owner: A11Y,
+  },
+  // Review 2026-12-31 (docs/review-2026-12-31.md): S1 hit vs rejection, S2 payload vs wire bytes.
+  {
+    id: 'M23', what: 'review S1: the cancelling weight is off by one, so the two altered blocks no longer cancel',
+    file: 'src/stats/trials.ts',
+    anchor: "mode === 'alter' ? sub(0n, nuA) :",
+    replace: "mode === 'alter' ? sub(1n, nuA) :",
+    owner: CLAIM('two bad blocks that cancel (review S1)'),
+  },
+  {
+    id: 'M24', what: 'review S1: the altering server changes each block by a different amount, so equal-and-opposite weights stop cancelling',
+    file: 'src/server/sim.ts',
+    anchor: "behaviour.kind === 'alter' && behaviour.blocks.has(i) ? mod(m + 1n) : m",
+    replace: "behaviour.kind === 'alter' && behaviour.blocks.has(i) ? mod(m + BigInt(i + 1)) : m",
+    owner: CLAIM('two bad blocks that cancel (review S1)'),
+  },
+  {
+    id: 'M25', what: 'review S1: a_h with the sign of (−1)^h flipped',
+    file: 'src/stats/trials.ts',
+    anchor: "(h % 2 === 0 ? 1n : -1n)",
+    replace: "(h % 2 === 0 ? -1n : 1n)",
+    owner: UNIT('S1 a_h, the chance that h uniform non-zero weights sum to 0'),
+  },
+  {
+    id: 'M26', what: 'review S1: ε bounded with P(at least one hit) instead of P(two or more)',
+    file: 'src/stats/trials.ts',
+    anchor: "epsMax: atLeastTwo / Number(p - 1n)",
+    replace: "epsMax: exactDetection(n, d, c) / Number(p - 1n)",
+    owner: UNIT('S1 rejection = hit − ε'),
+  },
+  {
+    id: 'M27', what: 'review S1: P(exactly one hit) with one factor too many',
+    file: 'src/stats/trials.ts',
+    anchor: "for (let j = 0; j <= c - 2; j++)",
+    replace: "for (let j = 0; j <= c - 1; j++)",
+    owner: UNIT('S1 rejection = hit − ε'),
+  },
+  {
+    id: 'M28', what: 'review S1: “hits the verifier accepted” counts accepted misses',
+    file: 'src/ui/cheatPanel.ts',
+    anchor: "const hitAccepted = res.records.filter((r) => r.hits > 0 && r.accepted).length;",
+    replace: "const hitAccepted = res.records.filter((r) => r.hits === 0 && r.accepted).length;",
+    owner: CLAIM('a cheating server: in the run every miss passed and every hit was rejected'),
+  },
+  {
+    id: 'M29', what: 'review S2: the JSON reply size shown as the 32-byte payload',
+    file: 'src/ui/hashPanel.ts',
+    anchor: "const swJson = jsonBytes(response);",
+    replace: "const swJson = 2 * ELEMENT_BYTES;",
+    owner: CLAIM('why not just hash: the reply sizes follow'),
+  },
+  {
+    id: 'M30', what: 'review S2: the challenge upload counted without its weights',
+    file: 'src/ui/hashPanel.ts',
+    anchor: "const upSw = q.length * (INDEX_BYTES + ELEMENT_BYTES);",
+    replace: "const upSw = q.length * INDEX_BYTES;",
+    owner: CLAIM('why not just hash: the reply sizes follow'),
   },
 ];
 

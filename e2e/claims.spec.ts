@@ -178,7 +178,7 @@ test.describe('displayed claims', () => {
     await expect(page.locator('#au-edge-checks [data-check="equation"]')).toHaveCount(0);
   });
 
-  test('a cheating server: every audit failed exactly when it hit a bad block, the first exchange re-checks, and the displayed rate, interval and formula are recomputed', async ({ page }) => {
+  test('a cheating server: in the run every miss passed and every hit was rejected, hits and rejections counted apart, the first exchange re-checks, and the displayed rates, interval and formulas are recomputed', async ({ page }) => {
     test.setTimeout(180_000);
     await boot(page, 'dark');
     await openTab(page, /A cheating server/);
@@ -186,9 +186,21 @@ test.describe('displayed claims', () => {
     await expect(page.locator('#cs-formula-values [data-field="exact"]')).toHaveText(exact(1000, 10, 300).toFixed(5));
     await expect(page.locator('#cs-formula-values [data-field="exact"]')).toHaveText('0.97230');
     await expect(page.locator('#cs-formula-values [data-field="approx"]')).toContainText('0.95096');
+    // Review S1: rejection = hit − ε, ε ≤ P(h ≥ 2)/(p − 1). P(h ≥ 2) by BigInt binomials, a separate route
+    // from the page's float product; 0.852019074595 also from the separate Python script.
+    const ge2 = (n: number, d: number, c: number): number => {
+      const all = binom(n, c);
+      return Number(((all - binom(n - d, c) - BigInt(d) * binom(n - d, c - 1)) * 10n ** 18n) / all) / 1e18;
+    };
+    expect(ge2(1000, 10, 300)).toBeCloseTo(0.852019074595, 11);
+    const rej = page.locator('#cs-formula-values [data-field="reject"]');
+    await expect(rej).toContainText('0.85202 / (p − 1) ≈ 5.0 × 10⁻³⁹');
+    expect(Number(await rej.getAttribute('data-eps-max')) / (ge2(1000, 10, 300) / Number(P - 1n))).toBeCloseTo(1, 9);
     await page.locator('#cs-c').fill('10');
     await page.locator('#cs-d').fill('1');
     await expect(page.locator('#cs-formula-values [data-field="exact"]')).toHaveText('0.01000');
+    await expect(rej).toContainText('equal to the hit probability');
+    await expect(rej).toHaveAttribute('data-eps-max', '0');
     for (const mode of ['drop', 'alter'] as const) {
       await page.locator('#cs-n').selectOption('100');
       await page.locator('#cs-d').fill('5');
@@ -215,6 +227,11 @@ test.describe('displayed claims', () => {
       expect(verifies(d.first.challenge, d.first.response, d.alpha, d.prfKey)).toBe(hits === 0);
       // The displayed numbers.
       const detected = d.records.filter((r) => !r.accepted).length;
+      const hitCount = d.records.filter((r) => r.hits > 0).length;
+      await expect(page.locator('#cs-measured [data-field="hits"]')).toHaveText(String(hitCount));
+      await expect(page.locator('#cs-measured [data-field="hit-rate"]')).toHaveText((hitCount / 100).toFixed(5));
+      await expect(page.locator('#cs-measured [data-field="hit-accepted"]')).toContainText(`${d.records.filter((r) => r.hits > 0 && r.accepted).length} — `);
+      await expect(page.locator('#cs-measured [data-field="miss-rejected"]')).toHaveText('0 (an honest answer always verifies)');
       await expect(page.locator('#cs-measured [data-field="detected"]')).toHaveText(String(detected));
       await expect(page.locator('#cs-measured [data-field="rate"]')).toHaveText((detected / 100).toFixed(5));
       const [lo, hi] = wilson(detected, 100);
@@ -226,6 +243,41 @@ test.describe('displayed claims', () => {
     // Changing the parameters retires the measured points.
     await page.locator('#cs-d').fill('6');
     await expect(page.locator('#cs-out .evidence-retired')).toContainText('retired');
+  });
+
+  test('two bad blocks that cancel (review S1): weights ν and p − ν on two altered blocks verify, every check green; the random-weight control is rejected', async ({ page }) => {
+    await boot(page, 'dark');
+    await openTab(page, /A cheating server/);
+    await page.locator('#cs-cancel-run').click();
+    const out = page.locator('#cs-cancel-out');
+    await expect(out.locator('.verdict[data-verdict="accepted-hits-cancelled"]')).toBeVisible({ timeout: 30_000 });
+    await expect(out.locator('.verdict')).toContainText('ACCEPTED — AND BOTH CHALLENGED BAD BLOCKS ARE ALTERED');
+    const keys = await out.locator('#cs-cancel-checks [data-check]').evaluateAll((n) => n.map((e) => `${(e as HTMLElement).dataset.check}:${(e as HTMLElement).dataset.ok}`));
+    expect(keys).toEqual(['challenge:true', 'parse:true', 'equation:true']);
+    type Ex = { challenge: Wire; response: { mu: string; sigma: string }; accepted: boolean };
+    type Data = Ex & { n: number; altered: number[]; alpha: string; prfKey: string; control: Ex };
+    const d = await raw<Data>(page, 'cs-cancel-raw');
+    expect(d.n).toBe(100);
+    const [a, b] = d.altered;
+    const nu = (q: Wire, i: number): bigint => H(q.find((x) => x.i === i)!.nu);
+    // Both altered blocks are challenged, and their weights sum to 0 mod p.
+    expect(mod(nu(d.challenge, a) + nu(d.challenge, b))).toBe(0n);
+    expect(mod(nu(d.control.challenge, a) + nu(d.control.challenge, b))).not.toBe(0n);
+    // Re-derive both exchanges from the test file: blocks a and b held as m + 1, original tags kept.
+    const blocks = Array.from({ length: 100 }, (_, i) => testBlock(i));
+    const tags = blocks.map((m, i) => mod(H(d.alpha) * m + f(d.prfKey, i)));
+    const held = blocks.map((m, i) => (i === a || i === b ? mod(m + 1n) : m));
+    expect(d.response).toEqual(respond(d.challenge, held, tags));
+    expect(d.control.response).toEqual(respond(d.control.challenge, held, tags));
+    expect(verifies(d.challenge, d.response, d.alpha, d.prfKey)).toBe(true);
+    expect(verifies(d.control.challenge, d.control.response, d.alpha, d.prfKey)).toBe(false);
+    expect([d.accepted, d.control.accepted]).toEqual([true, false]);
+    await expect(out.locator('[data-field="control"]')).toHaveAttribute('data-accepted', 'false');
+    // The three statements are on the page, apart.
+    const st = page.locator('#cs-statements');
+    await expect(st).toContainText('The challenge names at least one bad block');
+    await expect(st).toContainText('minus at most P(two or more hits)/(p − 1)');
+    await expect(st).toContainText('these runs use the lab’s test blocks and attempt no extraction');
   });
 
   test('the negative claim: one dropped block in 1,000 passes a ten-block audit with every check green, and the limitation is on screen', async ({ page }) => {
@@ -263,12 +315,12 @@ test.describe('displayed claims', () => {
     await expect(claim).toContainText('a server that drops a small fraction passes most audits');
   });
 
-  test('why not just hash: the reply sizes follow c × (15 + 32) and 32 bytes, and the per-block MACs re-verify with node:crypto', async ({ page }) => {
+  test('why not just hash: the reply sizes follow c × (15 + 32) and 32 bytes of payload, the JSON and challenge sizes are counted by hand, and the per-block MACs re-verify with node:crypto', async ({ page }) => {
     await boot(page, 'dark');
     await openTab(page, /Why not just hash/);
     await page.locator('#hs-run').click();
     await expect(page.locator('#hs-out .verdict[data-verdict="both-passed"]')).toBeVisible({ timeout: 30_000 });
-    type Data = { n: number; macKey: string; rows: { c: number; macBytes: number; swBytes: number; macOk: boolean; swOk: boolean; challenge: number[] }[]; sample: { c: number; returned: { i: number; block: string; mac: string }[] } };
+    type Data = { n: number; macKey: string; rows: { c: number; macBytes: number; swBytes: number; macJson: number; swJson: number; upMac: number; upSw: number; upMacJson: number; upSwJson: number; macOk: boolean; swOk: boolean; challenge: number[] }[]; sample: { c: number; returned: { i: number; block: string; mac: string }[] } };
     const d = await raw<Data>(page, 'hs-raw');
     expect(d.rows.map((r) => r.c)).toEqual([1, 10, 100, 300]);
     for (const r of d.rows) {
@@ -276,6 +328,19 @@ test.describe('displayed claims', () => {
       expect(r.swBytes).toBe(32);
       expect(new Set(r.challenge).size).toBe(r.c);
       await expect(page.locator(`#hs-table tr[data-c="${r.c}"] [data-field="mac-bytes"]`)).toHaveText(`${r.macBytes.toLocaleString('en-US')} bytes`);
+      // Review S2, counted by hand from the JSON shapes: {"mu":"<32>","sigma":"<32>"} is 7 + 32 + 11 + 32 + 2 = 84;
+      // a challenge item {"i":<i>,"nu":"<32>"} is 46 + digits(i); a MAC item {"i":<i>,"block":"<30>","mac":"<64>"}
+      // is 120 + digits(i); a list adds c − 1 commas and two brackets. Binary payload: 4-byte index, 16-byte weight.
+      const digits = r.challenge.reduce((a, i) => a + String(i).length, 0);
+      const list = r.c - 1 + 2;
+      expect([r.swJson, r.macJson, r.upMac, r.upSw, r.upMacJson, r.upSwJson]).toEqual([84, 120 * r.c + digits + list, 4 * r.c, 20 * r.c, digits + list, 46 * r.c + digits + list]);
+      const row = page.locator(`#hs-table tr[data-c="${r.c}"]`);
+      await expect(row.locator('[data-field="sw-json"]')).toHaveText('84 bytes as JSON, as sent here');
+      await expect(row.locator('[data-field="mac-json"]')).toHaveText(`${r.macJson.toLocaleString('en-US')} bytes as JSON`);
+      const up = page.locator(`#hs-upload tr[data-c="${r.c}"]`);
+      await expect(up.locator('[data-field="up-sw"]')).toHaveText(`${(20 * r.c).toLocaleString('en-US')} bytes`);
+      await expect(up.locator('[data-field="up-mac"]')).toHaveText(`${(4 * r.c).toLocaleString('en-US')} bytes`);
+      await expect(up.locator('[data-field="up-sw-json"]')).toHaveText(`${r.upSwJson.toLocaleString('en-US')} as JSON, as sent here`);
     }
     await expect(page.locator('#hs-table [data-field="download-bytes"]')).toContainText('15,000 bytes');
     expect(d.sample.returned).toHaveLength(10);
@@ -327,6 +392,10 @@ test.describe('displayed claims', () => {
       await expect(page.locator(`#lm-omega tr[data-l="${l}"] [data-field="sampling"]`)).toHaveText(`10^${v.toFixed(1)}`);
     }
     await expect(page.locator('#lm-nongoals li')).toHaveCount(5);
+    // Review S3: the field size is not a security level; the file-tag simplification and what it changes.
+    await expect(page.locator('#lm-field')).toContainText('It is not a security level for the construction.');
+    await expect(page.locator('#lm-filetag')).toContainText('t = n ‖ Enc(k ‖ α) ‖ MAC(n ‖ Enc(k ‖ α))');
+    await expect(page.locator('#lm-filetag')).toContainText('it does not make the audit equation any different');
     await expect(page.locator('#panel-limits')).toContainText('not built here');
   });
 });

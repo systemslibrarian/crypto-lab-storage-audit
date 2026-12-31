@@ -12,17 +12,17 @@ You hand a file to a storage server and delete your copy. A *proof of retrievabi
 - **Tags.** A fresh secret α ∈ Z_p and a fresh 32-byte PRF key k per file; σ_i = α·m_i + f_k(i) mod p, with p = 2^127 − 1 and f_k(i) = HMAC-SHA-256(k, i as 4 bytes big-endian) read big-endian and reduced mod p. HMAC runs on WebCrypto.
 - **Audit.** The client draws c distinct block indices uniformly without replacement and a weight ν_i ∈ Z_p \ {0} for each, with `crypto.getRandomValues`. The server answers μ = Σ ν_i·m_i and σ = Σ ν_i·σ_i; the client accepts when σ = α·μ + Σ ν_i·f_k(i) mod p. A response that is not two elements of Z_p (1–32 lowercase hex digits, value below p) is rejected as malformed.
 
-**Security model.** The server is the adversary; the client's α and k never leave the client module (the server module is built from blocks and tags only — tested). What is real: the field arithmetic, HMAC-SHA-256, the Reed–Solomon code, the tags, the audits, every verdict. What is simulated: the server (a module in the page), the network and the cloud. The detection rates in exhibit 04 are measurements of real audits, shown with N and a 95% Wilson interval beside the exact formula. **Not production software — a teaching demo.**
+**Security model.** The server is the adversary; the client's α and k never leave the client module (the server module is built from blocks and tags only — tested). What is real: the field arithmetic, HMAC-SHA-256, the Reed–Solomon code, the tags, the audits, every verdict. What is simulated: the server (a module in the page), the network and the cloud. The hit and rejection rates in exhibit 04 are measurements of real audits, shown with N and a 95% Wilson interval beside the exact formulas. p = 2^127 − 1 sizes the blocks, tags and weights; it is not a security level for the construction, and none is claimed. **Not production software — a teaching demo.**
 
 ## Exhibits
 
 1. **The problem** — plain intro: four ways to check a stored file and what each sends back.
 2. **Encode and tag** — type a file; see it split into blocks, Reed–Solomon parity added, every block tagged, one tag recomputed in front of you, and exactly what the client keeps (α, k, n, k, p, rate, evaluation points, file length and id).
 3. **An honest audit** — challenge, response, verification, every value shown; switch to the brief's fixed example (8 test blocks, challenge {(1,3),(4,7),(6,11)}); alter one block and see the audit catch it only if it was challenged; three malformed exchanges, each refused.
-4. **A cheating server** — a server that drops or alters d of n blocks; N real audits of c blocks each in a background worker with a 30-second budget; the measured detection rate with its interval beside the exact formula, the approximation and Ateniese et al.'s bounds; a chart with a table equivalent; and the negative-claim fixture.
-5. **Why not just hash?** — the same audit with a MAC per block (every challenged block comes back whole) and with homomorphic tags (one μ and one σ, 32 bytes at every c).
+4. **A cheating server** — a server that drops or alters d of n blocks; N real audits of c blocks each in a background worker with a 30-second budget; the measured hit rate and rejection rate, counted apart, beside the exact hit probability, the rejection probability (the hit probability minus at most P(two or more hits)/(p − 1)), the approximation and Ateniese et al.'s bounds; a chart with a table equivalent; the negative-claim fixture; and two altered blocks whose weights cancel, so an audit that hits both still passes.
+5. **Why not just hash?** — the same audit with a MAC per block (every challenged block comes back whole) and with homomorphic tags (one μ and one σ: 32 bytes of payload at every c, 84 bytes as the JSON this page sends) — and the challenge, which grows with c in both: 20 bytes of payload a block for Shacham–Waters, 4 for per-block MACs.
 6. **Reconstruction** — lose blocks, alter one, fetch the rest; the client discards any block whose tag fails and rebuilds the file by interpolation — or fails, with fewer than k blocks.
-7. **What is not covered** — one audit versus retrievability (Theorem 4.3's ω computed), public verifiability (the BLS scheme, named, not built), dynamic updates, non-goals.
+7. **What is not covered** — one audit versus retrievability (Theorem 4.3's ω computed), why the field size is not a security level, the paper's encrypted file tag versus this page's memory, public verifiability (the BLS scheme, named, not built), dynamic updates, non-goals.
 8. **Challenge** — `def forge(oracle) -> dict:` in Python: you are a server that lost block 0; pass the client's audit anyway.
 
 ## When to Use It
@@ -41,7 +41,7 @@ Encode your own short file, audit it, break a block, run hundreds of audits agai
 
 ## What Can Go Wrong
 
-You can check that a server still stores your whole file without downloading it: tag each block with a linear MAC, then ask for a random linear combination. One short answer proves the server could have produced the blocks — and the probability of catching a cheating server is a number you can compute. What goes wrong is everything outside that sentence: a server that drops a small fraction passes most audits (so the file must be erasure-coded); tags without the PRF term give α away from one block; reusing α and k across files gives away every f_k(i); and a repeated challenge can be answered from memory.
+You can check that a server still stores your whole file without downloading it: tag each block with a linear MAC, then ask for a random linear combination. One short answer proves the server could have produced the blocks — and the probability of catching a cheating server is a number you can compute. What goes wrong is everything outside that sentence: a server that drops a small fraction passes most audits (so the file must be erasure-coded); tags without the PRF term give α away from one block; reusing α and k across files gives away every f_k(i); and a repeated challenge can be answered from memory. And a hit is not quite a rejection: two bad blocks escape when their weights cancel mod p, which fresh random weights do with probability at most 1/(p − 1).
 
 ## Real-World Usage
 
@@ -65,7 +65,7 @@ npm run test:student-mutations
 
 ## Build & Verify
 
-- **Unit tests (Vitest): 39 tests in 5 files** — Z_p and strict parsing; the PRF against node:crypto; the brief's KATs and checks; every fail-closed edge (size 0, index out of range before sending, μ or σ outside Z_p, all blocks dropped, a malformed challenge at the server); invariant 2 (the server module never sees α or k); Reed–Solomon by hand and against an independent Vandermonde solve; the detection formula against BigInt binomials and Ateniese et al.'s bounds; a seeded property run in which every audit fails exactly when it hits a bad block; the default randomness; the Challenge game, its fail-closed paths and its shared fixtures; the reading list. Source KATs from the brief, reproduced independently with node:crypto and in Python:
+- **Unit tests (Vitest): 39 tests in 5 files** — Z_p and strict parsing; the PRF against node:crypto; the brief's KATs and checks; every fail-closed edge (size 0, index out of range before sending, μ or σ outside Z_p, all blocks dropped, a malformed challenge at the server); invariant 2 (the server module never sees α or k); Reed–Solomon by hand and against an independent Vandermonde solve; the detection formula against BigInt binomials and Ateniese et al.'s bounds; a seeded property run in which every miss passed and every hit was rejected (an observation of that run); review S1: two altered and two dropped blocks whose weights cancel and verify, one hit that never does, a_h against brute force, and the gap between hit and rejection against a separate Python computation; the default randomness; the Challenge game, its fail-closed paths and its shared fixtures; the reading list. Source KATs from the brief, reproduced independently with node:crypto and in Python:
   - **A.** m_0 = 0x3da2892d37823d9298e1d5011d7dcf, σ_0 = 0x20e95a8834625d2115045c222a45b27e (α = SHA-256("alpha") mod p = 0x75bee643bd33f91779b44631ab5812d3, k = ASCII "storage-audit-prf-key", m_i = first 15 bytes of SHA-256("block" ‖ i)).
   - **B.** Challenge {(1, 3), (4, 7), (6, 11)}: μ = 0x8f1e557731a74dcd68d9d7590e6319a, σ = 0x2a4d0e80942bb2dd7c44f4c0381616fb; verification holds.
   - **C.** Altering any challenged block by +1 fails verification; altering an unchallenged block does not.
@@ -86,6 +86,10 @@ The full table is in [claims.md](claims.md).
 > Passing this audit means the challenged blocks were available now. It does not mean the file is still there tomorrow, nor that unchallenged blocks survive — a server that drops a small fraction passes most audits.
 
 Evidence fixture (exhibit 04): the server has lost 1 block of 1,000; the client audits 10 random blocks. The challenge is well formed ✓, the response parses ✓, σ = α·μ + Σ ν_i·f_k(i) ✓ — **AUDIT PASSED — AND A BLOCK IS MISSING**. This happens in 99 audits out of 100 (exactly 1 − C(999, 10)/C(1000, 10) = 0.99 of them).
+
+## Outside review (2026-12-31)
+
+An outside source review raised three findings: S1 (a hit is not a rejection: “fails exactly when it hits” was wrong for two or more bad blocks), S2 (payload bytes versus serialized bytes, and the challenge upload) and S3 (the file-tag simplification, the field size, test blocks). Each was checked by running code and against Shacham–Waters before anything changed; what was done and why is in [docs/review-2026-12-31.md](docs/review-2026-12-31.md).
 
 ## Notes on the brief
 

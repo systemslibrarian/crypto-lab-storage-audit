@@ -16,7 +16,7 @@ import { blocksToBytes, bytesToBlocks, encodeFile, tagAll, tagBlock } from './ta
 import { challengeProblem, ChallengeError, DISTINCT_MESSAGE, MALFORMED_MESSAGE, PrivateVerifier, RANGE_MESSAGE, sampleChallenge, SIZE_MESSAGE, toWire, type Challenge } from './audit';
 import { keygen, type ClientState } from './params';
 import { StorageServer } from '../server/sim';
-import { approxDetection, exactDetection, pdpBounds, runAudits, smallestC, testBlocks } from '../stats/trials';
+import { approxDetection, cancellingWeight, cancelProbability, exactDetection, hitsHead, pdpBounds, rejectionGap, runAudits, smallestC, testBlocks } from '../stats/trials';
 import { setup } from '../stats/experiment';
 import { seededBytes } from '../testing/seeded';
 
@@ -268,7 +268,7 @@ describe('detection probability (Ateniese et al. §5.1, check D)', () => {
     }
   });
 
-  it('property: in every audit of a seeded run, the verifier accepts exactly when no corrupted block was challenged', async () => {
+  it('property: in every audit of a seeded run, a miss was accepted and a hit was rejected (an observation of this run, not a theorem: see review S1)', async () => {
     for (const mode of ['drop', 'alter'] as const) {
       const s = await setup(200, 6, mode, seededBytes(mode.length));
       expect(s.corrupted.size).toBe(6);
@@ -290,6 +290,86 @@ describe('detection probability (Ateniese et al. §5.1, check D)', () => {
 
   it('the test file follows the brief: block i = first 15 bytes of SHA-256("block" ‖ i)', async () => {
     expect(await testBlocks(8)).toEqual(Array.from({ length: 8 }, (_, i) => mNode(i)));
+  });
+});
+
+describe('review S1 (2026-12-31): a hit is not a guaranteed rejection — each statement is a named test', () => {
+  it('S1 cancellation, altering server: two altered blocks challenged with weights ν and p − ν verify, every check green', async () => {
+    const { state, blocks, tags } = await kat();
+    const verifier = new PrivateVerifier(state);
+    const server = new StorageServer({ n: 8, blocks, tags }, { kind: 'alter', blocks: new Set([1, 4]) });
+    // By hand: μ′ = μ + ν·1 + (p − ν)·1 = μ (mod p), σ′ = σ, so the honest equation holds.
+    const q: Challenge = [{ i: 1, nu: 12345n }, { i: 4, nu: P - 12345n }, { i: 6, nu: 11n }];
+    expect(cancellingWeight('alter', 12345n, 0n, 1n)).toBe(P - 12345n);
+    const r = await verifier.verify(q, server.respond(toWire(q)));
+    expect(r.accepted).toBe(true);
+    expect(r.rows.map((x) => `${x.key}:${x.ok}`)).toEqual(['challenge:true', 'parse:true', 'equation:true']);
+    // The control: the same two hits with weights that do not sum to 0 are rejected.
+    const q2: Challenge = [{ i: 1, nu: 12345n }, { i: 4, nu: P - 12344n }, { i: 6, nu: 11n }];
+    expect((await verifier.verify(q2, server.respond(toWire(q2)))).accepted).toBe(false);
+  });
+
+  it('S1 cancellation, dropping server: two dropped blocks challenged with ν_b = −ν_a·f_k(a)/f_k(b) verify', async () => {
+    const { state, blocks, tags } = await kat();
+    const verifier = new PrivateVerifier(state);
+    const server = new StorageServer({ n: 8, blocks, tags }, { kind: 'drop', blocks: new Set([2, 5]) });
+    const fa = fNode(2);
+    const fb = fNode(5);
+    const nuB = cancellingWeight('drop', 7n, fa, fb);
+    // Independent check of the weight with node-side arithmetic: 7·f(2) + ν_b·f(5) ≡ 0.
+    expect(mod(7n * fa + nuB * fb)).toBe(0n);
+    const q: Challenge = [{ i: 2, nu: 7n }, { i: 5, nu: nuB }, { i: 0, nu: 3n }];
+    expect((await verifier.verify(q, server.respond(toWire(q)))).accepted).toBe(true);
+    const q2: Challenge = [{ i: 2, nu: 7n }, { i: 5, nu: mod(nuB + 1n) }, { i: 0, nu: 3n }];
+    expect((await verifier.verify(q2, server.respond(toWire(q2)))).accepted).toBe(false);
+  });
+
+  it('S1 one hit is always rejected: a single altered block cannot cancel, whatever its non-zero weight', async () => {
+    const { state, blocks, tags } = await kat();
+    const verifier = new PrivateVerifier(state);
+    const server = new StorageServer({ n: 8, blocks, tags }, { kind: 'alter', blocks: new Set([3]) });
+    for (const nu of [1n, 2n, 12345n, P - 1n, P - 2n, 1n << 100n]) {
+      const q: Challenge = [{ i: 3, nu }, { i: 0, nu: 5n }];
+      expect((await verifier.verify(q, server.respond(toWire(q)))).accepted, `ν = ${nu}`).toBe(false);
+    }
+  });
+
+  it('S1 a_h, the chance that h uniform non-zero weights sum to 0, matches brute force for q = 5, 7, 11 and h = 1…4; a_2 = 1/(p − 1) for p = 2^127 − 1', () => {
+    // Brute force: count every h-tuple of non-zero residues — a separate route from the closed form.
+    const brute = (q: number, h: number): [number, number] => {
+      let good = 0, total = 0;
+      const rec = (left: number, sum: number): void => {
+        if (left === 0) { total++; if (sum % q === 0) good++; return; }
+        for (let v = 1; v < q; v++) rec(left - 1, sum + v);
+      };
+      rec(h, 0);
+      return [good, total];
+    };
+    for (const q of [5, 7, 11]) for (const h of [1, 2, 3, 4]) {
+      const { num, den } = cancelProbability(h, BigInt(q));
+      const [good, total] = brute(q, h);
+      expect(num * BigInt(total), `q = ${q}, h = ${h}`).toBe(BigInt(good) * den);
+    }
+    // Hand values (Python, docs/review-2026-12-31.md): q = 7 gives 0, 1/6, 5/36, 31/216.
+    const a = cancelProbability(2, P);
+    expect(a.num * (P - 1n)).toBe(a.den);
+    expect(cancelProbability(1, P).num).toBe(0n);
+    for (const h of [2, 3, 4, 5, 6]) { const { num, den } = cancelProbability(h, P); expect(num * (P - 1n) <= den, `h = ${h}`).toBe(true); }
+  });
+
+  it('S1 rejection = hit − ε: n = 1,000, d = 10, c = 300 gives P(h ≥ 2) = 0.852019074595 and ε ≤ 5.0077 × 10⁻³⁹ (separate Python script, exact rationals)', () => {
+    const head = hitsHead(1000, 10, 300);
+    expect(head.one).toBeCloseTo(0.120277100031, 11);
+    expect(head.atLeastTwo).toBeCloseTo(0.852019074595, 11);
+    const g = rejectionGap(1000, 10, 300, P);
+    expect(g.hit.toFixed(5)).toBe('0.97230');
+    expect(g.epsMax / 5.007718e-39).toBeCloseTo(1, 5);
+    // One bad block: two hits are impossible, so rejection equals the hit probability exactly.
+    expect(rejectionGap(1000, 1, 10, P).epsMax).toBe(0);
+    expect(hitsHead(1000, 1, 10).one).toBeCloseTo(0.01, 14);
+    expect(rejectionGap(1000, 0, 10, P)).toMatchObject({ hit: 0, epsMax: 0 });
+    // c = 1: one block, P(h = 1) = d/n.
+    expect(hitsHead(100, 7, 1)).toMatchObject({ one: 0.07, atLeastTwo: 0 });
   });
 });
 

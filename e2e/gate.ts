@@ -703,6 +703,9 @@ export async function driveAllStates(page: Page, theme: string): Promise<void> {
   await page.locator('#cs-fixture-run').click();
   await expect(page.locator('#cs-fixture-out .verdict')).toHaveCount(1, { timeout: 30_000 });
   await scanAt('Cheat: the negative-claim fixture');
+  await page.locator('#cs-cancel-run').click();
+  await expect(page.locator('#cs-cancel-out .verdict')).toHaveCount(1, { timeout: 30_000 });
+  await scanAt('Cheat: two bad blocks that cancel');
   await page.locator('#cs-d').fill('x');
   await expect(page.locator('#cs-formula .verdict[data-verdict="refused-input"]')).toHaveCount(1);
   await scanAt('Cheat: a bad count refused');
