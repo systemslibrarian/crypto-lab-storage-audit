@@ -1,9 +1,9 @@
 {
-  "ranAt": "2026-12-31T19:23:58.050Z",
-  "baselineBundle": "7fcc9bc34c3308250ac7ee36ca84997e",
+  "ranAt": "2026-12-31T22:20:08.506Z",
+  "baselineBundle": "2dc936808fae6ecae047ffc87e66d574",
   "restoredBundleMatches": true,
-  "killed": 22,
-  "total": 22,
+  "killed": 30,
+  "total": 30,
   "records": [
     {
       "id": "M01",
@@ -86,12 +86,12 @@
       "id": "M08",
       "what": "the dropping server still answers for the blocks it dropped",
       "file": "src/server/sim.ts",
-      "owner": "npx playwright test --project=claims --retries=0 -g \"a cheating server: every audit failed exactly when it hit a bad block\"",
+      "owner": "npx playwright test --project=claims --retries=0 -g \"a cheating server: in the run every miss passed and every hit was rejected\"",
       "ownerPassedUnmutated": true,
       "bundleHashChanged": true,
       "ownerFailedMutated": true,
       "result": "KILLED",
-      "evidence": "✘  1 [claims] › e2e/claims.spec.ts:181:3 › displayed claims › a cheating server: every audit failed exactly when it hit a bad block, the first exchange re-checks, and the displayed rate, interval and formula are recomputed (734ms)"
+      "evidence": "✘  1 [claims] › e2e/claims.spec.ts:181:3 › displayed claims › a cheating server: in the run every miss passed and every hit was rejected, hits and rejections counted apart, the first exchange re-checks, and the displayed rates, interval and"
     },
     {
       "id": "M09",
@@ -102,7 +102,7 @@
       "bundleHashChanged": true,
       "ownerFailedMutated": true,
       "result": "KILLED",
-      "evidence": "✘  1 [claims] › e2e/claims.spec.ts:289:3 › displayed claims › reconstruction: half the blocks rebuild the file byte for byte; one more lost and it fails; an altered block is discarded as an erasure (5.6s)"
+      "evidence": "✘  1 [claims] › e2e/claims.spec.ts:354:3 › displayed claims › reconstruction: half the blocks rebuild the file byte for byte; one more lost and it fails; an altered block is discarded as an erasure (5.9s)"
     },
     {
       "id": "M10",
@@ -113,7 +113,7 @@
       "bundleHashChanged": true,
       "ownerFailedMutated": true,
       "result": "KILLED",
-      "evidence": "✘  1 [claims] › e2e/claims.spec.ts:289:3 › displayed claims › reconstruction: half the blocks rebuild the file byte for byte; one more lost and it fails; an altered block is discarded as an erasure (5.7s)"
+      "evidence": "✘  1 [claims] › e2e/claims.spec.ts:354:3 › displayed claims › reconstruction: half the blocks rebuild the file byte for byte; one more lost and it fails; an altered block is discarded as an erasure (6.0s)"
     },
     {
       "id": "M11",
@@ -124,7 +124,7 @@
       "bundleHashChanged": true,
       "ownerFailedMutated": true,
       "result": "KILLED",
-      "evidence": "× FAIL-CLOSED: μ or σ outside Z_p is rejected as malformed 15ms"
+      "evidence": "× FAIL-CLOSED: μ or σ outside Z_p is rejected as malformed 12ms"
     },
     {
       "id": "M12",
@@ -135,7 +135,7 @@
       "bundleHashChanged": true,
       "ownerFailedMutated": true,
       "result": "KILLED",
-      "evidence": "× FAIL-CLOSED: challenge size 0 is refused 6ms"
+      "evidence": "× FAIL-CLOSED: challenge size 0 is refused 9ms"
     },
     {
       "id": "M13",
@@ -146,7 +146,7 @@
       "bundleHashChanged": true,
       "ownerFailedMutated": true,
       "result": "KILLED",
-      "evidence": "× FAIL-CLOSED: an index out of range is refused before anything is sent 11ms"
+      "evidence": "× FAIL-CLOSED: an index out of range is refused before anything is sent 12ms"
     },
     {
       "id": "M14",
@@ -157,7 +157,7 @@
       "bundleHashChanged": true,
       "ownerFailedMutated": true,
       "result": "KILLED",
-      "evidence": "✘  1 [claims] › e2e/claims.spec.ts:231:3 › displayed claims › the negative claim: one dropped block in 1,000 passes a ten-block audit with every check green, and the limitation is on screen (5.6s)"
+      "evidence": "✘  1 [claims] › e2e/claims.spec.ts:283:3 › displayed claims › the negative claim: one dropped block in 1,000 passes a ten-block audit with every check green, and the limitation is on screen (5.7s)"
     },
     {
       "id": "M15",
@@ -168,18 +168,18 @@
       "bundleHashChanged": true,
       "ownerFailedMutated": true,
       "result": "KILLED",
-      "evidence": "✘  1 [claims] › e2e/claims.spec.ts:231:3 › displayed claims › the negative claim: one dropped block in 1,000 passes a ten-block audit with every check green, and the limitation is on screen (5.7s)"
+      "evidence": "✘  1 [claims] › e2e/claims.spec.ts:283:3 › displayed claims › the negative claim: one dropped block in 1,000 passes a ten-block audit with every check green, and the limitation is on screen (5.8s)"
     },
     {
       "id": "M16",
-      "what": "the measured detection rate shown over N + 1 audits (display)",
+      "what": "the measured rejection rate shown over N + 1 audits (display)",
       "file": "src/ui/cheatPanel.ts",
-      "owner": "npx playwright test --project=claims --retries=0 -g \"a cheating server: every audit failed exactly when it hit a bad block\"",
+      "owner": "npx playwright test --project=claims --retries=0 -g \"a cheating server: in the run every miss passed and every hit was rejected\"",
       "ownerPassedUnmutated": true,
       "bundleHashChanged": true,
       "ownerFailedMutated": true,
       "result": "KILLED",
-      "evidence": "✘  1 [claims] › e2e/claims.spec.ts:181:3 › displayed claims › a cheating server: every audit failed exactly when it hit a bad block, the first exchange re-checks, and the displayed rate, interval and formula are recomputed (5.7s)"
+      "evidence": "✘  1 [claims] › e2e/claims.spec.ts:181:3 › displayed claims › a cheating server: in the run every miss passed and every hit was rejected, hits and rejections counted apart, the first exchange re-checks, and the displayed rates, interval and"
     },
     {
       "id": "M17",
@@ -190,7 +190,7 @@
       "bundleHashChanged": true,
       "ownerFailedMutated": true,
       "result": "KILLED",
-      "evidence": "✘  1 [claims] › e2e/claims.spec.ts:266:3 › displayed claims › why not just hash: the reply sizes follow c × (15 + 32) and 32 bytes, and the per-block MACs re-verify with node:crypto (610ms)"
+      "evidence": "✘  1 [claims] › e2e/claims.spec.ts:318:3 › displayed claims › why not just hash: the reply sizes follow c × (15 + 32) and 32 bytes of payload, the JSON and challenge sizes are counted by hand, and the per-block MACs re-verify with node:cryp"
     },
     {
       "id": "M18",
@@ -201,7 +201,7 @@
       "bundleHashChanged": true,
       "ownerFailedMutated": true,
       "result": "KILLED",
-      "evidence": "✘  1 [claims] › e2e/claims.spec.ts:56:3 › displayed claims › encode and tag: every data block, parity block and tag re-derived outside the page; edits retire the encoding; a no-op does not (532ms)"
+      "evidence": "✘  1 [claims] › e2e/claims.spec.ts:56:3 › displayed claims › encode and tag: every data block, parity block and tag re-derived outside the page; edits retire the encoding; a no-op does not (597ms)"
     },
     {
       "id": "M19",
@@ -223,7 +223,7 @@
       "bundleHashChanged": true,
       "ownerFailedMutated": true,
       "result": "KILLED",
-      "evidence": "✘  1 [claims] › e2e/claims.spec.ts:100:3 › displayed claims › the brief’s fixed audit: KAT A and B on the page, re-derived with node:crypto (5.5s)"
+      "evidence": "✘  1 [claims] › e2e/claims.spec.ts:100:3 › displayed claims › the brief’s fixed audit: KAT A and B on the page, re-derived with node:crypto (5.6s)"
     },
     {
       "id": "M21",
@@ -234,7 +234,7 @@
       "bundleHashChanged": true,
       "ownerFailedMutated": true,
       "result": "KILLED",
-      "evidence": "✘  1 [claims] › e2e/claims.spec.ts:322:3 › displayed claims › what is not covered: the extraction threshold ω recomputed for n = 1,000 and ρ = 1/2 (5.5s)"
+      "evidence": "✘  1 [claims] › e2e/claims.spec.ts:387:3 › displayed claims › what is not covered: the extraction threshold ω recomputed for n = 1,000 and ρ = 1/2 (5.5s)"
     },
     {
       "id": "M22",
@@ -246,6 +246,94 @@
       "ownerFailedMutated": true,
       "result": "KILLED",
       "evidence": "✘  1 [a11y] › e2e/a11y.spec.ts:25:3 › no WCAG A/AA violations in dark theme (1.4s)"
+    },
+    {
+      "id": "M23",
+      "what": "review S1: the cancelling weight is off by one, so the two altered blocks no longer cancel",
+      "file": "src/stats/trials.ts",
+      "owner": "npx playwright test --project=claims --retries=0 -g \"two bad blocks that cancel \\\\(review S1\\\\)\"",
+      "ownerPassedUnmutated": true,
+      "bundleHashChanged": true,
+      "ownerFailedMutated": true,
+      "result": "KILLED",
+      "evidence": "✘  1 [claims] › e2e/claims.spec.ts:248:3 › displayed claims › two bad blocks that cancel (review S1): weights ν and p − ν on two altered blocks verify, every check green; the random-weight control is rejected (30.9s)"
+    },
+    {
+      "id": "M24",
+      "what": "review S1: the altering server changes each block by a different amount, so equal-and-opposite weights stop cancelling",
+      "file": "src/server/sim.ts",
+      "owner": "npx playwright test --project=claims --retries=0 -g \"two bad blocks that cancel \\\\(review S1\\\\)\"",
+      "ownerPassedUnmutated": true,
+      "bundleHashChanged": true,
+      "ownerFailedMutated": true,
+      "result": "KILLED",
+      "evidence": "✘  1 [claims] › e2e/claims.spec.ts:248:3 › displayed claims › two bad blocks that cancel (review S1): weights ν and p − ν on two altered blocks verify, every check green; the random-weight control is rejected (30.6s)"
+    },
+    {
+      "id": "M25",
+      "what": "review S1: a_h with the sign of (−1)^h flipped",
+      "file": "src/stats/trials.ts",
+      "owner": "npx vitest run -t \"S1 a_h, the chance that h uniform non-zero weights sum to 0\"",
+      "ownerPassedUnmutated": true,
+      "bundleHashChanged": true,
+      "ownerFailedMutated": true,
+      "result": "KILLED",
+      "evidence": "FAIL  src/por/por.test.ts > review S1 (2026-12-31): a hit is not a guaranteed rejection — each statement is a named test > S1 a_h, the chance that h uniform non-zero weights sum to 0, matches brute force for q = 5, 7, 11 and h = 1…4; a_2 = "
+    },
+    {
+      "id": "M26",
+      "what": "review S1: ε bounded with P(at least one hit) instead of P(two or more)",
+      "file": "src/stats/trials.ts",
+      "owner": "npx vitest run -t \"S1 rejection = hit − ε\"",
+      "ownerPassedUnmutated": true,
+      "bundleHashChanged": true,
+      "ownerFailedMutated": true,
+      "result": "KILLED",
+      "evidence": "FAIL  src/por/por.test.ts > review S1 (2026-12-31): a hit is not a guaranteed rejection — each statement is a named test > S1 rejection = hit − ε: n = 1,000, d = 10, c = 300 gives P(h ≥ 2) = 0.852019074595 and ε ≤ 5.0077 × 10⁻³⁹ (separate P"
+    },
+    {
+      "id": "M27",
+      "what": "review S1: P(exactly one hit) with one factor too many",
+      "file": "src/stats/trials.ts",
+      "owner": "npx vitest run -t \"S1 rejection = hit − ε\"",
+      "ownerPassedUnmutated": true,
+      "bundleHashChanged": true,
+      "ownerFailedMutated": true,
+      "result": "KILLED",
+      "evidence": "FAIL  src/por/por.test.ts > review S1 (2026-12-31): a hit is not a guaranteed rejection — each statement is a named test > S1 rejection = hit − ε: n = 1,000, d = 10, c = 300 gives P(h ≥ 2) = 0.852019074595 and ε ≤ 5.0077 × 10⁻³⁹ (separate P"
+    },
+    {
+      "id": "M28",
+      "what": "review S1: “hits the verifier accepted” counts accepted misses",
+      "file": "src/ui/cheatPanel.ts",
+      "owner": "npx playwright test --project=claims --retries=0 -g \"a cheating server: in the run every miss passed and every hit was rejected\"",
+      "ownerPassedUnmutated": true,
+      "bundleHashChanged": true,
+      "ownerFailedMutated": true,
+      "result": "KILLED",
+      "evidence": "✘  1 [claims] › e2e/claims.spec.ts:181:3 › displayed claims › a cheating server: in the run every miss passed and every hit was rejected, hits and rejections counted apart, the first exchange re-checks, and the displayed rates, interval and"
+    },
+    {
+      "id": "M29",
+      "what": "review S2: the JSON reply size shown as the 32-byte payload",
+      "file": "src/ui/hashPanel.ts",
+      "owner": "npx playwright test --project=claims --retries=0 -g \"why not just hash: the reply sizes follow\"",
+      "ownerPassedUnmutated": true,
+      "bundleHashChanged": true,
+      "ownerFailedMutated": true,
+      "result": "KILLED",
+      "evidence": "✘  1 [claims] › e2e/claims.spec.ts:318:3 › displayed claims › why not just hash: the reply sizes follow c × (15 + 32) and 32 bytes of payload, the JSON and challenge sizes are counted by hand, and the per-block MACs re-verify with node:cryp"
+    },
+    {
+      "id": "M30",
+      "what": "review S2: the challenge upload counted without its weights",
+      "file": "src/ui/hashPanel.ts",
+      "owner": "npx playwright test --project=claims --retries=0 -g \"why not just hash: the reply sizes follow\"",
+      "ownerPassedUnmutated": true,
+      "bundleHashChanged": true,
+      "ownerFailedMutated": true,
+      "result": "KILLED",
+      "evidence": "✘  1 [claims] › e2e/claims.spec.ts:318:3 › displayed claims › why not just hash: the reply sizes follow c × (15 + 32) and 32 bytes of payload, the JSON and challenge sizes are counted by hand, and the per-block MACs re-verify with node:cryp"
     }
   ]
 }

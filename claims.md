@@ -35,4 +35,4 @@ The construction has no failure code to raise here: the audit is working as desi
 
 ## Mutations
 
-`scripts/mutate.mjs`: 22 of 22 killed (`mutations/observed.json`). `mutations/check-student-challenge.mjs`: 14 of 14 killed (`docs/evidence/student-challenge-mutations.json`).
+`scripts/mutate.mjs`: 30 of 30 killed (`mutations/observed.json`). `mutations/check-student-challenge.mjs`: 14 of 14 killed (`docs/evidence/student-challenge-mutations.json`).
